@@ -31,7 +31,7 @@ const CENAS: Cena[] = [
   },
 ];
 
-type Pagina = "inicio" | "como" | "bancos";
+type Pagina = "inicio" | "como" | "bancos" | "sobre";
 
 export function Landing({
   abrirApp,
@@ -44,7 +44,13 @@ export function Landing({
     const ler = () => {
       const h = window.location.hash;
       setPagina(
-        h === "#como-funciona" ? "como" : h === "#bancos" ? "bancos" : "inicio",
+        h === "#como-funciona"
+          ? "como"
+          : h === "#bancos"
+            ? "bancos"
+            : h === "#sobre"
+              ? "sobre"
+              : "inicio",
       );
     };
     ler();
@@ -58,9 +64,13 @@ export function Landing({
         <a href="#inicio" aria-label="Página inicial">
           <Logo />
         </a>
-        {pagina !== "inicio" && (
+        {pagina !== "inicio" ? (
           <a href="#inicio" className="text-base font-semibold text-violet-800">
             ← Voltar
+          </a>
+        ) : (
+          <a href="#sobre" className="text-base font-semibold text-violet-800">
+            Sobre nós
           </a>
         )}
       </header>
@@ -68,6 +78,7 @@ export function Landing({
         {pagina === "inicio" && <Inicio abrirApp={abrirApp} />}
         {pagina === "como" && <ComoFunciona abrirApp={abrirApp} />}
         {pagina === "bancos" && <ParaBancos abrirApp={abrirApp} />}
+        {pagina === "sobre" && <Sobre />}
       </main>
       <footer className="mx-auto w-full max-w-6xl px-5 py-6 text-center text-sm text-zinc-500">
         Protótipo · dados fictícios · o {NOME_APP} nunca pede senha ou código. ·{" "}
@@ -107,9 +118,9 @@ function Inicio({ abrirApp }: Abrir) {
       </a>
       <a
         href="#bancos"
-        className="mt-10 text-base font-semibold text-zinc-600 underline"
+        className="mt-10 flex min-h-12 w-full items-center justify-center rounded-2xl bg-zinc-100 text-lg font-semibold text-zinc-700"
       >
-        Sou banco ou cooperativa
+        🏦 Entrar como instituição
       </a>
     </section>
   );
@@ -149,32 +160,97 @@ function ComoFunciona({ abrirApp }: Abrir) {
 function ParaBancos({ abrirApp }: Abrir) {
   return (
     <section className="anima-entrar mx-auto max-w-5xl px-5 py-8">
-      <p className="text-base font-semibold text-violet-700">
-        Para bancos e cooperativas
-      </p>
-      <h1 className="mt-1 text-3xl sm:text-4xl font-bold text-violet-900">
-        Menos golpe, menos reembolso
+      <h1 className="text-3xl sm:text-4xl font-bold text-violet-900">
+        Área da instituição
       </h1>
-      <div className="mt-8 grid gap-4 md:grid-cols-3">
+      <div className="mt-6 max-w-md rounded-3xl border-2 border-violet-200 p-6">
+        <p className="text-sm font-bold uppercase tracking-wide text-zinc-500">
+          Entrar
+        </p>
+        <p className="mt-2 text-xl font-bold text-zinc-900">
+          🏦 Cooperativa Exemplo
+        </p>
+        <p className="text-base text-zinc-600">
+          Instituição fictícia, só para demonstração. Sem senha.
+        </p>
+        <button
+          onClick={() => abrirApp("painel")}
+          className="mt-5 min-h-14 w-full rounded-2xl bg-violet-700 px-9 text-xl font-bold text-white"
+        >
+          Entrar no painel →
+        </button>
+      </div>
+      <h2 className="mt-10 text-2xl font-bold text-violet-900">
+        O que a instituição ganha
+      </h2>
+      <div className="mt-4 grid gap-4 md:grid-cols-3">
         <Card
-          t="🧮 Cálculo, não opinião"
-          d="Regras da Febraban e o boleto que o cliente já pagou."
+          t="📉 Menos reembolso"
+          d="Menos golpe pago pelo cliente, menos dinheiro devolvido."
         />
         <Card
-          t="🏦 Dados do banco"
-          d="Quem recebe de verdade, antes do pagamento."
+          t="☎️ Menos atendimento"
+          d="Menos ligações de clientes que caíram em golpe."
         />
         <Card
           t="📊 Painel de retorno"
           d="Golpes barrados e dinheiro que não saiu."
         />
       </div>
-      <button
-        onClick={() => abrirApp("painel")}
-        className="mt-8 min-h-14 w-full sm:w-auto rounded-2xl bg-violet-700 px-9 text-xl font-bold text-white"
-      >
-        Ver o painel →
-      </button>
+    </section>
+  );
+}
+
+function Sobre() {
+  return (
+    <section className="anima-entrar mx-auto max-w-4xl px-5 py-8">
+      <h1 className="text-3xl sm:text-4xl font-bold text-violet-900">
+        Sobre o {NOME_APP}
+      </h1>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <Card
+          t="🎯 Missão"
+          d="Ajudar quem tem menos prática no celular a parar antes de cair num golpe."
+        />
+        <Card
+          t="🔭 Visão"
+          d="Que ninguém perca dinheiro por não ter a quem perguntar."
+        />
+      </div>
+      <h2 className="mt-10 text-2xl font-bold text-violet-900">Valores</h2>
+      <ul className="mt-4 grid gap-3 sm:grid-cols-2 text-lg text-zinc-800">
+        <li className="rounded-2xl bg-violet-50 p-4">
+          <b>Clareza.</b> Frases curtas, uma pergunta por vez.
+        </li>
+        <li className="rounded-2xl bg-violet-50 p-4">
+          <b>Honestidade.</b> Nunca dizemos &ldquo;pode pagar&rdquo;. Mostramos
+          o que conferimos e o que não deu para conferir.
+        </li>
+        <li className="rounded-2xl bg-violet-50 p-4">
+          <b>Privacidade.</b> Nunca pedimos senha. Os dados ficam no aparelho.
+        </li>
+        <li className="rounded-2xl bg-violet-50 p-4">
+          <b>Só segurança.</b> Alertamos sobre golpes, nunca sobre
+          investimentos.
+        </li>
+      </ul>
+      <h2 className="mt-10 text-2xl font-bold text-violet-900">
+        Por que não é um chatbot
+      </h2>
+      <div className="mt-4 grid gap-4 md:grid-cols-3">
+        <Card
+          t="🧮 Cálculo, não opinião"
+          d="O boleto é conferido pelas regras da Febraban e comparado com o boleto de confiança que a pessoa já pagou. Mesmo boleto, mesmo resultado, sempre."
+        />
+        <Card
+          t="🏦 Dados que só o banco tem"
+          d="Com a instituição, o app mostra quem recebe de verdade o boleto e o dono da chave Pix, antes do pagamento."
+        />
+        <Card
+          t="🙋 Confere o pedido, não o rosto"
+          d="Vídeo e voz podem ser feitos por IA. O pedido do golpe (Pix com pressa, taxa para liberar, segredo) muda pouco, e é isso que o app confere."
+        />
+      </div>
     </section>
   );
 }

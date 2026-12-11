@@ -387,11 +387,25 @@ function EntradaFoto({ propor }: { propor: (e: Entrada) => void }) {
   );
 }
 
-type Reconhecedor = { lang: string; interimResults: boolean; continuous: boolean; start: () => void; stop: () => void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: ((e: { error: string }) => void) | null };
+type Reconhecedor = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  start: () => void;
+  stop: () => void;
+  onresult:
+    | ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void)
+    | null;
+  onend: (() => void) | null;
+  onerror: ((e: { error: string }) => void) | null;
+};
 
 function criarReconhecedor(): Reconhecedor | null {
   if (typeof window === "undefined") return null;
-  const w = window as unknown as { SpeechRecognition?: new () => Reconhecedor; webkitSpeechRecognition?: new () => Reconhecedor };
+  const w = window as unknown as {
+    SpeechRecognition?: new () => Reconhecedor;
+    webkitSpeechRecognition?: new () => Reconhecedor;
+  };
   const C = w.SpeechRecognition ?? w.webkitSpeechRecognition;
   return C ? new C() : null;
 }
@@ -404,7 +418,10 @@ function EntradaFala({ propor }: { propor: (e: Entrada) => void }) {
   const rec = useRef<Reconhecedor | null>(null);
   const final = useRef("");
 
-  useEffect(() => { setSuportado(!!criarReconhecedor()); return () => rec.current?.stop(); }, []);
+  useEffect(() => {
+    setSuportado(!!criarReconhecedor());
+    return () => rec.current?.stop();
+  }, []);
 
   function concluir() {
     setOuvindo(false);
@@ -412,42 +429,106 @@ function EntradaFala({ propor }: { propor: (e: Entrada) => void }) {
     if (!falado) return;
     const e = entenderFala(falado);
     if (e) propor({ ...e, entendi: `${e.entendi} ("${falado}")` });
-    else setErro("Não entendi do que se trata. Tente de novo ou toque numa frase abaixo.");
+    else
+      setErro(
+        "Não entendi do que se trata. Tente de novo ou toque numa frase abaixo.",
+      );
   }
 
   function falar() {
-    if (ouvindo) { rec.current?.stop(); return; }
+    if (ouvindo) {
+      rec.current?.stop();
+      return;
+    }
     const r = criarReconhecedor();
     if (!r) return;
-    r.lang = "pt-BR"; r.interimResults = true; r.continuous = false;
-    final.current = ""; setTexto(""); setErro("");
+    r.lang = "pt-BR";
+    r.interimResults = true;
+    r.continuous = false;
+    final.current = "";
+    setTexto("");
+    setErro("");
     r.onresult = (ev) => {
-      const t = Array.from(ev.results).map((x) => x[0].transcript).join(" ");
-      final.current = t; setTexto(t);
+      const t = Array.from(ev.results)
+        .map((x) => x[0].transcript)
+        .join(" ");
+      final.current = t;
+      setTexto(t);
     };
-    r.onerror = (ev) => { setOuvindo(false); setErro(ev.error === "not-allowed" ? "O microfone não foi liberado. Toque no cadeado ao lado do endereço e permita o microfone." : "Não consegui ouvir. Tente de novo."); };
+    r.onerror = (ev) => {
+      setOuvindo(false);
+      setErro(
+        ev.error === "not-allowed"
+          ? "O microfone não foi liberado. Toque no cadeado ao lado do endereço e permita o microfone."
+          : "Não consegui ouvir. Tente de novo.",
+      );
+    };
     r.onend = concluir;
-    rec.current = r; setOuvindo(true); r.start();
+    rec.current = r;
+    setOuvindo(true);
+    r.start();
   }
 
   return (
     <div className="anima-entrar space-y-5">
-      <h2 className="text-2xl sm:text-3xl font-bold text-zinc-900">🎤 Conte o que aconteceu</h2>
+      <h2 className="text-2xl sm:text-3xl font-bold text-zinc-900">
+        🎤 Conte o que aconteceu
+      </h2>
       {suportado ? (
         <div className="flex flex-col items-center gap-4 rounded-3xl bg-violet-50 p-6">
-          <button onClick={falar} aria-pressed={ouvindo} className={`flex h-28 w-28 items-center justify-center rounded-full text-5xl text-white shadow-lg ${ouvindo ? "animate-pulse bg-[var(--cor-pare)]" : "bg-violet-700"}`}>🎤</button>
-          <p className="text-xl font-bold text-violet-900">{ouvindo ? "Estou ouvindo... toque para parar" : "Toque e fale"}</p>
-          {texto && <p className="w-full rounded-2xl bg-white p-4 text-xl text-zinc-900" aria-live="polite">&ldquo;{texto}&rdquo;</p>}
-          {erro && <p className="w-full rounded-2xl bg-amber-100 p-4 text-lg text-zinc-900" role="alert">{erro}</p>}
-          <p className="text-center text-base text-zinc-600">🔒 Para virar texto, o navegador envia sua voz ao serviço dele (no Chrome, o Google). O app não grava nem guarda o áudio. Não fale senhas nem números de documento.</p>
+          <button
+            onClick={falar}
+            aria-pressed={ouvindo}
+            className={`flex h-28 w-28 items-center justify-center rounded-full text-5xl text-white shadow-lg ${ouvindo ? "animate-pulse bg-[var(--cor-pare)]" : "bg-violet-700"}`}
+          >
+            🎤
+          </button>
+          <p className="text-xl font-bold text-violet-900">
+            {ouvindo ? "Estou ouvindo... toque para parar" : "Toque e fale"}
+          </p>
+          {texto && (
+            <p
+              className="w-full rounded-2xl bg-white p-4 text-xl text-zinc-900"
+              aria-live="polite"
+            >
+              &ldquo;{texto}&rdquo;
+            </p>
+          )}
+          {erro && (
+            <p
+              className="w-full rounded-2xl bg-amber-100 p-4 text-lg text-zinc-900"
+              role="alert"
+            >
+              {erro}
+            </p>
+          )}
+          <p className="text-center text-base text-zinc-600">
+            🔒 Para virar texto, o navegador envia sua voz ao serviço dele (no
+            Chrome, o Google). O app não grava nem guarda o áudio. Não fale
+            senhas nem números de documento.
+          </p>
         </div>
       ) : (
-        <p className="rounded-2xl bg-amber-100 p-4 text-lg text-zinc-900">Este navegador não tem microfone para texto. Use o Chrome ou o Edge, ou toque numa frase abaixo.</p>
+        <p className="rounded-2xl bg-amber-100 p-4 text-lg text-zinc-900">
+          Este navegador não tem microfone para texto. Use o Chrome ou o Edge,
+          ou toque numa frase abaixo.
+        </p>
       )}
-      <p className="text-lg font-semibold text-zinc-700">Ou toque numa frase de exemplo:</p>
+      <p className="text-lg font-semibold text-zinc-700">
+        Ou toque numa frase de exemplo:
+      </p>
       <div className="grid gap-3">
-        {FRASES.map((f) => <BotaoGrande key={f.frase} onClick={() => propor(f)}>&ldquo;{f.frase}&rdquo;</BotaoGrande>)}
-        <button onClick={pedirAjuda} className="min-h-14 rounded-2xl bg-[var(--cor-pare)] px-5 text-left text-lg font-bold text-white">&ldquo;Não estou conseguindo&rdquo;</button>
+        {FRASES.map((f) => (
+          <BotaoGrande key={f.frase} onClick={() => propor(f)}>
+            &ldquo;{f.frase}&rdquo;
+          </BotaoGrande>
+        ))}
+        <button
+          onClick={pedirAjuda}
+          className="min-h-14 rounded-2xl bg-[var(--cor-pare)] px-5 text-left text-lg font-bold text-white"
+        >
+          &ldquo;Não estou conseguindo&rdquo;
+        </button>
       </div>
     </div>
   );

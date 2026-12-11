@@ -58,32 +58,7 @@ export function AbaPainel({ itens }: { itens: ItemHistorico[] }) {
         clientes. <b>Todos os números são simulação</b>, com premissas que você
         pode mudar.
       </p>
-      <div className="mt-6 rounded-2xl bg-white p-4">
-        <p className="text-lg font-bold text-zinc-900">
-          Por que isto não é um chatbot (o que o ChatGPT não faz)
-        </p>
-        <ul className="mt-2 grid gap-2 sm:grid-cols-3 text-base text-zinc-800">
-          <li className="relative group rounded-xl border border-zinc-200 p-3 pr-12">
-            <Dica texto="O código do boleto tem dígitos de conferência (regra da Febraban). Se alguém mexe num número, a conta não fecha. É matemática, não palpite." />
-            <b>🧮 Cálculo, não opinião.</b> Confere o boleto pelas regras da
-            Febraban e compara com o boleto de confiança que o cliente já pagou.
-            Mesmo boleto, mesmo resultado, sempre.
-          </li>
-          <li className="relative group rounded-xl border border-zinc-200 p-3 pr-12">
-            <Dica texto="Pela plataforma de cobrança (CIP), o banco vê quem é o beneficiário real do boleto. Pelo DICT do Pix, vê o dono da chave. O ChatGPT não tem acesso a nada disso." />
-            <b>🏦 Dados que só a instituição tem.</b> Quem é o beneficiário real
-            do boleto e o dono da chave Pix. Com a cooperativa, o app mostra
-            isso antes do pagamento.
-          </li>
-          <li className="relative group rounded-xl border border-zinc-200 p-3 pr-12">
-            <Dica texto="Caso real: em outubro de 2026, um empresário de 72 anos perdeu R$ 324 mil numa audiência falsa com juiz e advogados feitos por IA. O rosto enganou; o pedido de Pix era o sinal." />
-            <b>🙋 Confere o pedido, não o rosto.</b> Vídeo e voz podem ser
-            feitos por IA. O pedido do golpe (Pix com pressa, taxa para liberar,
-            segredo) muda pouco, e é isso que o app confere.
-          </li>
-        </ul>
-      </div>
-      <div className="mt-4 grid gap-3 sm:grid-cols-4">
+      <div className="mt-6 grid gap-3 sm:grid-cols-4">
         <Kpi
           t="Golpes barrados por ano (simulado)"
           v={num(r.golpesBarrados)}

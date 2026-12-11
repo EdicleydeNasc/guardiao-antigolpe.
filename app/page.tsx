@@ -43,6 +43,10 @@ export default function Home() {
     "landing",
   );
   const [menu, setMenu] = useState(false);
+  const instituicao = aba === "painel";
+  const itensMenu = MENU.filter((m) =>
+    instituicao ? m.id === "painel" : m.id !== "painel",
+  );
   const [reinicio, setReinicio] = useState(0);
   const [perfilId, setPerfilId] = useState<PerfilId>("mulher50");
   const [itens, setItens] = useState<ItemHistorico[]>([]);
@@ -68,7 +72,8 @@ export default function Home() {
         h === "" ||
         h === "#inicio" ||
         h === "#como-funciona" ||
-        h === "#bancos"
+        h === "#bancos" ||
+        h === "#sobre"
       ) {
         setTela("landing");
         window.scrollTo(0, 0);
@@ -187,12 +192,17 @@ export default function Home() {
       <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <button
-            onClick={() => irPara("perguntar")}
+            onClick={() => irPara(instituicao ? "painel" : "perguntar")}
             className="min-h-11"
             aria-label={`${NOME_APP}: voltar ao início`}
           >
             <Logo tamanho={30} />
           </button>
+          {instituicao && (
+            <span className="rounded-full bg-violet-100 px-3 py-1 text-sm font-bold text-violet-800">
+              🏦 Cooperativa Exemplo
+            </span>
+          )}
           <button
             onClick={() => setMenu(true)}
             aria-expanded={menu}
@@ -224,7 +234,10 @@ export default function Home() {
                 ✕
               </button>
             </div>
-            {MENU.map((m) => (
+            <p className="mt-2 text-sm font-bold uppercase tracking-wide text-zinc-500">
+              {instituicao ? "Área da instituição" : "Área do cliente"}
+            </p>
+            {itensMenu.map((m) => (
               <button
                 key={m.id}
                 onClick={() => irPara(m.id)}
@@ -237,25 +250,29 @@ export default function Home() {
                 <span className="block text-base text-zinc-600">{m.desc}</span>
               </button>
             ))}
-            <div className="mt-3 rounded-2xl border border-zinc-200 p-4">
-              <p className="text-base font-bold text-zinc-900">Conferir para</p>
-              <div
-                role="group"
-                aria-label="Para quem é a conferência"
-                className="mt-2 grid grid-cols-2 gap-2"
-              >
-                {(Object.keys(PERFIS) as PerfilId[]).map((id) => (
-                  <button
-                    key={id}
-                    onClick={() => trocarPerfil(id)}
-                    aria-pressed={perfilId === id}
-                    className={`min-h-12 rounded-xl px-3 text-base font-bold border ${perfilId === id ? "bg-violet-700 border-violet-700 text-white" : "bg-white border-zinc-300 text-zinc-800"}`}
-                  >
-                    {PERFIS[id].nome}
-                  </button>
-                ))}
+            {!instituicao && (
+              <div className="mt-3 rounded-2xl border border-zinc-200 p-4">
+                <p className="text-base font-bold text-zinc-900">
+                  Conferir para
+                </p>
+                <div
+                  role="group"
+                  aria-label="Para quem é a conferência"
+                  className="mt-2 grid grid-cols-2 gap-2"
+                >
+                  {(Object.keys(PERFIS) as PerfilId[]).map((id) => (
+                    <button
+                      key={id}
+                      onClick={() => trocarPerfil(id)}
+                      aria-pressed={perfilId === id}
+                      className={`min-h-12 rounded-xl px-3 text-base font-bold border ${perfilId === id ? "bg-violet-700 border-violet-700 text-white" : "bg-white border-zinc-300 text-zinc-800"}`}
+                    >
+                      {PERFIS[id].nome}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
             <p className="mt-3 rounded-2xl bg-zinc-100 p-4 text-base text-zinc-800">
               🔒 O {NOME_APP} nunca pede senha, código nem dados do banco, e não
               manda link por SMS. Se alguém pedir em nome dele, é golpe.
@@ -278,7 +295,7 @@ export default function Home() {
               }}
               className="mt-auto min-h-12 rounded-xl text-left px-4 text-base font-semibold text-violet-800 underline"
             >
-              Sobre o {NOME_APP} (página inicial)
+              {instituicao ? "Sair da área da instituição" : "Sair"}
             </button>
           </nav>
         </div>
