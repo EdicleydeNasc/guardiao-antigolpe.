@@ -31,136 +31,45 @@ const CENAS: Cena[] = [
   },
 ];
 
+type Pagina = "inicio" | "como" | "bancos";
+
 export function Landing({
   abrirApp,
 }: {
   abrirApp: (destino?: "perguntar" | "painel") => void;
 }) {
+  const [pagina, setPagina] = useState<Pagina>("inicio");
+
+  useEffect(() => {
+    const ler = () => {
+      const h = window.location.hash;
+      setPagina(
+        h === "#como-funciona" ? "como" : h === "#bancos" ? "bancos" : "inicio",
+      );
+    };
+    ler();
+    window.addEventListener("hashchange", ler);
+    return () => window.removeEventListener("hashchange", ler);
+  }, []);
+
   return (
-    <div className="bg-white text-zinc-900">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
-        <Logo />
-        <nav className="flex items-center gap-3 sm:gap-6 text-base font-semibold text-zinc-700">
-          <a href="#como" className="hidden sm:inline hover:text-violet-800">
-            Como funciona
+    <div className="flex min-h-dvh flex-col bg-white text-zinc-900">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-4">
+        <a href="#inicio" aria-label="Página inicial">
+          <Logo />
+        </a>
+        {pagina !== "inicio" && (
+          <a href="#inicio" className="text-base font-semibold text-violet-800">
+            ← Voltar
           </a>
-          <a
-            href="#instituicoes"
-            className="text-sm sm:text-base hover:text-violet-800"
-          >
-            Para bancos
-          </a>
-        </nav>
+        )}
       </header>
-
-      <section className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(60% 70% at 85% 10%, var(--color-violet-100), transparent 70%)",
-          }}
-        />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-6 sm:pt-12 lg:grid-cols-[1.1fr_1fr]">
-          <div className="anima-entrar text-center lg:text-left">
-            <h1 className="text-4xl sm:text-6xl font-bold leading-[1.05] text-violet-900">
-              Recebeu algo estranho?
-              <br />
-              Pergunte antes de pagar.
-            </h1>
-            <p className="mt-4 text-xl text-zinc-700">
-              O {NOME_APP} confere em segundos e diz se há sinal de golpe.
-            </p>
-            <ul className="mt-6 flex flex-wrap justify-center gap-2 lg:justify-start text-base font-semibold text-violet-800">
-              {["🧾 Boleto", "🔗 Link", "📞 Ligação", "📹 Videochamada"].map(
-                (t) => (
-                  <li key={t} className="rounded-full bg-violet-50 px-4 py-2">
-                    {t}
-                  </li>
-                ),
-              )}
-            </ul>
-            <button
-              onClick={() => abrirApp()}
-              className="mt-8 min-h-14 w-full sm:w-auto rounded-2xl bg-violet-700 px-9 text-xl font-bold text-white shadow-lg"
-            >
-              Conferir agora →
-            </button>
-          </div>
-          <CelularAnimado />
-        </div>
-      </section>
-
-      <section id="como" className="bg-violet-50 py-14">
-        <div className="mx-auto max-w-5xl px-5">
-          <h2 className="text-center text-3xl sm:text-4xl font-bold text-violet-900">
-            Três passos, sem digitar
-          </h2>
-          <ol className="mt-8 grid gap-4 sm:grid-cols-3">
-            <Passo icone="📷" t="Mostre" d="Foto, print ou fale." />
-            <Passo icone="🔎" t="O app confere" d="Uma pergunta por vez." />
-            <Passo
-              icone="✋"
-              t="Você decide"
-              d="Pare, Confira ou Sem sinais."
-            />
-          </ol>
-        </div>
-      </section>
-
-      <section className="py-14">
-        <div className="mx-auto max-w-4xl px-5 text-center">
-          <p className="text-6xl sm:text-7xl font-bold tracking-tight text-violet-800">
-            4 em 10
-          </p>
-          <p className="mt-3 text-2xl text-zinc-800">
-            pessoas com 60 anos ou mais já caíram em golpe financeiro.
-          </p>
-          <p className="mt-2 text-sm text-zinc-500">
-            Serasa, Silverguard e Opinion Box, nov/2025
-          </p>
-          <button
-            onClick={() => abrirApp()}
-            className="mt-8 min-h-14 rounded-2xl bg-violet-700 px-9 text-xl font-bold text-white"
-          >
-            Conferir agora →
-          </button>
-        </div>
-      </section>
-
-      <section id="instituicoes" className="bg-violet-900 py-14 text-white">
-        <div className="mx-auto max-w-6xl px-5">
-          <p className="text-base font-semibold text-[var(--color-marca-ambar)]">
-            Para bancos e cooperativas
-          </p>
-          <h2 className="mt-2 text-3xl sm:text-4xl font-bold">
-            Menos golpe, menos reembolso
-          </h2>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            <Card
-              t="🧮 Cálculo, não opinião"
-              d="Regras da Febraban e o boleto que o cliente já pagou."
-            />
-            <Card
-              t="🏦 Dados do banco"
-              d="Quem recebe de verdade, antes do pagamento."
-            />
-            <Card
-              t="📊 Painel de retorno"
-              d="Golpes barrados e dinheiro que não saiu."
-            />
-          </div>
-          <button
-            onClick={() => abrirApp("painel")}
-            className="mt-8 min-h-14 rounded-2xl bg-white px-7 text-xl font-bold text-violet-900"
-          >
-            Ver o painel →
-          </button>
-        </div>
-      </section>
-
-      <footer className="mx-auto max-w-6xl px-5 py-8 text-sm text-zinc-600">
+      <main className="flex-1">
+        {pagina === "inicio" && <Inicio abrirApp={abrirApp} />}
+        {pagina === "como" && <ComoFunciona abrirApp={abrirApp} />}
+        {pagina === "bancos" && <ParaBancos abrirApp={abrirApp} />}
+      </main>
+      <footer className="mx-auto w-full max-w-6xl px-5 py-6 text-center text-sm text-zinc-500">
         Protótipo · dados fictícios · o {NOME_APP} nunca pede senha ou código. ·{" "}
         <a
           href="#apresentacao"
@@ -170,6 +79,103 @@ export function Landing({
         </a>
       </footer>
     </div>
+  );
+}
+
+type Abrir = { abrirApp: (destino?: "perguntar" | "painel") => void };
+
+function Inicio({ abrirApp }: Abrir) {
+  return (
+    <section className="anima-entrar mx-auto flex max-w-xl flex-col items-center px-5 pt-10 sm:pt-20 text-center">
+      <Simbolo tamanho={72} />
+      <h1 className="mt-6 text-4xl sm:text-5xl font-bold leading-tight text-violet-900">
+        Recebeu algo estranho?
+        <br />
+        Pergunte antes de pagar.
+      </h1>
+      <button
+        onClick={() => abrirApp()}
+        className="mt-10 min-h-16 w-full rounded-2xl bg-violet-700 px-8 text-2xl font-bold text-white shadow-lg"
+      >
+        Conferir agora
+      </button>
+      <a
+        href="#como-funciona"
+        className="mt-4 flex min-h-14 w-full items-center justify-center rounded-2xl border-2 border-violet-200 text-xl font-bold text-violet-800"
+      >
+        Entenda como funciona
+      </a>
+      <a
+        href="#bancos"
+        className="mt-10 text-base font-semibold text-zinc-600 underline"
+      >
+        Sou banco ou cooperativa
+      </a>
+    </section>
+  );
+}
+
+function ComoFunciona({ abrirApp }: Abrir) {
+  return (
+    <section className="anima-entrar mx-auto grid max-w-5xl items-center gap-10 px-5 py-8 lg:grid-cols-2">
+      <div>
+        <h1 className="text-3xl sm:text-4xl font-bold text-violet-900">
+          Como funciona
+        </h1>
+        <ol className="mt-6 space-y-4">
+          <Passo icone="📷" t="Mostre" d="Foto, print ou fale." />
+          <Passo icone="🔎" t="O app confere" d="Uma pergunta por vez." />
+          <Passo icone="✋" t="Você decide" d="Pare, Confira ou Sem sinais." />
+        </ol>
+        <p className="mt-6 text-lg text-zinc-700">
+          <b className="text-violet-800">4 em 10</b> pessoas com 60+ já caíram
+          em golpe.{" "}
+          <span className="text-sm text-zinc-500">
+            (Serasa, Silverguard e Opinion Box, nov/2025)
+          </span>
+        </p>
+        <button
+          onClick={() => abrirApp()}
+          className="mt-6 min-h-14 w-full sm:w-auto rounded-2xl bg-violet-700 px-9 text-xl font-bold text-white"
+        >
+          Conferir agora
+        </button>
+      </div>
+      <CelularAnimado />
+    </section>
+  );
+}
+
+function ParaBancos({ abrirApp }: Abrir) {
+  return (
+    <section className="anima-entrar mx-auto max-w-5xl px-5 py-8">
+      <p className="text-base font-semibold text-violet-700">
+        Para bancos e cooperativas
+      </p>
+      <h1 className="mt-1 text-3xl sm:text-4xl font-bold text-violet-900">
+        Menos golpe, menos reembolso
+      </h1>
+      <div className="mt-8 grid gap-4 md:grid-cols-3">
+        <Card
+          t="🧮 Cálculo, não opinião"
+          d="Regras da Febraban e o boleto que o cliente já pagou."
+        />
+        <Card
+          t="🏦 Dados do banco"
+          d="Quem recebe de verdade, antes do pagamento."
+        />
+        <Card
+          t="📊 Painel de retorno"
+          d="Golpes barrados e dinheiro que não saiu."
+        />
+      </div>
+      <button
+        onClick={() => abrirApp("painel")}
+        className="mt-8 min-h-14 w-full sm:w-auto rounded-2xl bg-violet-700 px-9 text-xl font-bold text-white"
+      >
+        Ver o painel →
+      </button>
+    </section>
   );
 }
 
@@ -248,21 +254,23 @@ function CelularAnimado() {
 
 function Passo({ icone, t, d }: { icone: string; t: string; d: string }) {
   return (
-    <li className="rounded-3xl bg-white p-6 text-center">
+    <li className="flex items-center gap-4 rounded-2xl bg-violet-50 p-4">
       <span className="text-4xl" aria-hidden>
         {icone}
       </span>
-      <p className="mt-3 text-xl font-bold">{t}</p>
-      <p className="mt-1 text-lg text-zinc-700">{d}</p>
+      <span>
+        <b className="block text-xl">{t}</b>
+        <span className="text-lg text-zinc-700">{d}</span>
+      </span>
     </li>
   );
 }
 
 function Card({ t, d }: { t: string; d: string }) {
   return (
-    <div className="rounded-3xl bg-white/10 p-6">
-      <p className="text-xl font-bold">{t}</p>
-      <p className="mt-2 text-lg text-white/85">{d}</p>
+    <div className="rounded-3xl border border-zinc-200 p-6">
+      <p className="text-xl font-bold text-violet-900">{t}</p>
+      <p className="mt-2 text-lg text-zinc-700">{d}</p>
     </div>
   );
 }

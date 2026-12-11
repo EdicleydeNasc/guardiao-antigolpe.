@@ -64,7 +64,15 @@ export default function Home() {
       } else if (h.startsWith("#app")) {
         setTela("app");
         if (h === "#app-painel") setAba("painel");
-      } else if (h === "" || h === "#inicio") setTela("landing");
+      } else if (
+        h === "" ||
+        h === "#inicio" ||
+        h === "#como-funciona" ||
+        h === "#bancos"
+      ) {
+        setTela("landing");
+        window.scrollTo(0, 0);
+      }
     };
     ler();
     window.addEventListener("hashchange", ler);
