@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+/* Cores: primitivas (escalas) e semânticas (--cor-*). Regra 60-30-10. */
+@theme {
+  --color-violet-50: #f6f8fb;
+  --color-violet-100: #e3ecf8;
+  --color-violet-200: #c8d8ef;
+  --color-violet-300: #9fbbe2;
+  --color-violet-400: #5b86c0;
+  --color-violet-500: #3b6cab;
+  --color-violet-600: #2a5c9c;
+  --color-violet-700: #1f4e8c;
+  --color-violet-800: #183f72;
+  --color-violet-900: #122f56;
+
+  --color-zinc-50: #f6f8fb;
+  --color-zinc-100: #eef1f6;
+  --color-zinc-200: #dfe4ec;
+  --color-zinc-300: #c7cfdb;
+  --color-zinc-400: #96a1b3;
+  --color-zinc-500: #6b778b;
+  --color-zinc-600: #4c5870;
+  --color-zinc-700: #36425a;
+  --color-zinc-800: #222d44;
+  --color-zinc-900: #14223a;
+
+  --color-marca-ambar: #f2a900;
+  --color-marca-ambar-claro: #fff4d6;
+}
+
+:root {
+  --cor-fundo: var(--color-violet-50);
+  --cor-superficie: #ffffff;
+  --cor-texto: var(--color-zinc-900);
+  --cor-texto-secundario: var(--color-zinc-600);
+  --cor-principal: var(--color-violet-700);
+  --cor-destaque: var(--color-marca-ambar);
+  --cor-pare: #b3261e;
+  --cor-confira: #8a5a00;
+  --cor-sem-sinais: #1e6b3a;
+}
+
+@theme inline {
+  --font-sans: var(--font-leitura), system-ui, sans-serif;
+}
+
+html { color-scheme: light; scroll-behavior: smooth; }
+body { background: var(--cor-fundo); color: var(--cor-texto); font-family: var(--font-leitura), system-ui, sans-serif; font-size: 18px; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible { outline: 4px solid var(--color-violet-300); outline-offset: 2px; }
+h1, h2, h3 { letter-spacing: -0.015em; text-wrap: balance; }
+
+/* Movimento suave: uma tela entra devagar, o botão "afunda" ao toque. */
+@keyframes entrar { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.anima-entrar { animation: entrar 260ms cubic-bezier(.2,.7,.2,1) both; }
+button { transition: transform 120ms ease, background-color 160ms ease, border-color 160ms ease; }
+button:active:not(:disabled) { transform: scale(0.98); }
+details > summary { cursor: pointer; list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+
+/* Quem pede menos movimento no celular não vê animação nenhuma. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
