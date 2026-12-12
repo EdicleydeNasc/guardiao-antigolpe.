@@ -17,15 +17,18 @@
   --color-zinc-100: #eef1f6;
   --color-zinc-200: #dfe4ec;
   --color-zinc-300: #c7cfdb;
-  --color-zinc-400: #96a1b3;
-  --color-zinc-500: #6b778b;
-  --color-zinc-600: #4c5870;
-  --color-zinc-700: #36425a;
-  --color-zinc-800: #222d44;
-  --color-zinc-900: #14223a;
+  --color-zinc-400: #5b6472;
+  --color-zinc-500: #4b5563;
+  --color-zinc-600: #374151;
+  --color-zinc-700: #1f2937;
+  --color-zinc-800: #1f2937;
+  --color-zinc-900: #1f2937;
 
   --color-marca-ambar: #f2a900;
   --color-marca-ambar-claro: #fff4d6;
+
+  --text-sm: 1rem;
+  --text-base: 1.125rem;
 }
 
 :root {
@@ -45,7 +48,7 @@
 }
 
 html { color-scheme: light; scroll-behavior: smooth; }
-body { background: var(--cor-fundo); color: var(--cor-texto); font-family: var(--font-leitura), system-ui, sans-serif; font-size: 18px; }
+body { background: var(--cor-fundo); color: var(--cor-texto); font-family: var(--font-leitura), system-ui, sans-serif; font-size: 18px; line-height: 1.5; }
 button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible { outline: 4px solid var(--color-violet-300); outline-offset: 2px; }
 h1, h2, h3 { letter-spacing: -0.015em; text-wrap: balance; }
 

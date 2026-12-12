@@ -1,4 +1,5 @@
 "use client";
+import type { ReactNode } from "react";
 // Modo apresentação: usa as mesmas regras do app.
 import { useMemo, useState } from "react";
 import { PERFIS } from "@/lib/perfis";
@@ -146,11 +147,13 @@ function Pare({
   frase,
   passos,
   voltar,
+  extra,
 }: {
   titulo: string;
-  frase: string;
+  frase?: string;
   passos: string[];
   voltar: () => void;
+  extra?: ReactNode;
 }) {
   return (
     <div className="anima-entrar mt-6" role="status">
@@ -159,9 +162,11 @@ function Pare({
         <p className="mt-2 text-4xl sm:text-5xl font-bold leading-tight">
           {titulo}
         </p>
-        <p className="mt-4 text-2xl sm:text-3xl font-semibold leading-snug">
-          {frase}
-        </p>
+        {frase && (
+          <p className="mt-4 text-2xl sm:text-3xl font-semibold leading-snug">
+            {frase}
+          </p>
+        )}
       </div>
       <ol className="mt-5 space-y-3">
         {passos.map((p, i) => (
@@ -176,6 +181,7 @@ function Pare({
           </li>
         ))}
       </ol>
+      {extra}
       <button
         onClick={voltar}
         className="mt-8 min-h-16 w-full rounded-2xl bg-violet-700 text-2xl font-bold text-white"
@@ -316,56 +322,68 @@ function Caso2({ voltar }: { voltar: () => void }) {
           onClick={() => setConferido(true)}
           className="min-h-20 w-full rounded-2xl bg-violet-700 text-3xl font-bold text-white"
         >
-          Comparar com o boleto de confiança
+          Conferir este boleto
         </button>
       ) : (
         <>
-          <div className="anima-entrar overflow-hidden rounded-3xl border-2 border-zinc-200 bg-white">
-            <div className="grid grid-cols-[1fr_1.3fr_1.3fr] bg-zinc-100 text-lg sm:text-xl font-bold text-zinc-800">
-              <span className="p-3 sm:p-4"></span>
-              <span className="p-3 sm:p-4">
-                ⭐ Boleto de confiança{" "}
-                <span className="block text-base font-normal">
-                  pago em setembro
-                </span>
-              </span>
-              <span className="p-3 sm:p-4">
-                🆕 Boleto novo{" "}
-                <span className="block text-base font-normal">
-                  recebido hoje
-                </span>
-              </span>
-            </div>
-            {dados.linhas.map((l) => (
-              <div
-                key={l.campo}
-                className={`grid grid-cols-[1fr_1.3fr_1.3fr] border-t border-zinc-200 text-lg sm:text-2xl ${l.mudou ? "bg-red-50" : ""}`}
-              >
-                <span className="p-3 sm:p-4 font-bold text-zinc-900">
-                  {l.campo}
-                </span>
-                <span className="p-3 sm:p-4 text-zinc-800 break-words">
-                  {l.antes}
-                </span>
-                <span
-                  className={`p-3 sm:p-4 break-words ${l.mudou ? "font-bold text-[var(--cor-pare)]" : "text-zinc-800"}`}
-                >
-                  {l.mudou ? "✗ " : "✓ "}
-                  {l.agora}
-                </span>
-              </div>
-            ))}
-          </div>
           {dados.res.veredito === "pare" && (
             <Pare
-              titulo="Não pague este boleto."
-              frase="Mudaram o banco, o CNPJ, quem recebe e o valor. É outra empresa recebendo."
+              titulo="Este boleto não é igual ao que você pagou antes: mudou quem recebe."
               voltar={voltar}
               passos={[
-                "Ligue para a escola pelo número que você já tinha.",
-                `Os números do boleto ${dados.numerosOk ? "estão certos pela regra da Febraban: o golpe está em QUEM recebe" : "não fecham pela regra da Febraban"}.`,
+                "Não pague. Ligue para a escola pelo número que você já tinha.",
                 "No app do banco, leia o nome de quem recebe antes de pagar.",
               ]}
+              extra={
+                <details className="mt-5 rounded-2xl bg-white p-4">
+                  <summary className="min-h-11 text-2xl font-bold text-violet-800">
+                    Ver por quê ▾
+                  </summary>
+                  <div className="mt-3">
+                    <div className="anima-entrar overflow-hidden rounded-3xl border-2 border-zinc-200 bg-white">
+                      <div className="grid grid-cols-[1fr_1.3fr_1.3fr] bg-zinc-100 text-lg sm:text-xl font-bold text-zinc-800">
+                        <span className="p-3 sm:p-4"></span>
+                        <span className="p-3 sm:p-4">
+                          ⭐ Boleto de confiança{" "}
+                          <span className="block text-base font-normal">
+                            pago em setembro
+                          </span>
+                        </span>
+                        <span className="p-3 sm:p-4">
+                          🆕 Boleto novo{" "}
+                          <span className="block text-base font-normal">
+                            recebido hoje
+                          </span>
+                        </span>
+                      </div>
+                      {dados.linhas.map((l) => (
+                        <div
+                          key={l.campo}
+                          className={`grid grid-cols-[1fr_1.3fr_1.3fr] border-t border-zinc-200 text-lg sm:text-2xl ${l.mudou ? "bg-red-50" : ""}`}
+                        >
+                          <span className="p-3 sm:p-4 font-bold text-zinc-900">
+                            {l.campo}
+                          </span>
+                          <span className="p-3 sm:p-4 text-zinc-800 break-words">
+                            {l.antes}
+                          </span>
+                          <span
+                            className={`p-3 sm:p-4 break-words ${l.mudou ? "font-bold text-[var(--cor-pare)]" : "text-zinc-800"}`}
+                          >
+                            {l.mudou ? "✗ " : "✓ "}
+                            {l.agora}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <p className="mt-3 text-xl text-zinc-800">
+                    {dados.numerosOk
+                      ? "Os números do boleto estão certos pela regra da Febraban: o golpe está em quem recebe."
+                      : "Os números do boleto não fecham pela regra da Febraban."}
+                  </p>
+                </details>
+              }
             />
           )}
         </>

@@ -121,12 +121,27 @@ export function CartaoVeredito({
             </button>
           )}
         </div>
-        <h4 className="mt-5 text-lg font-bold">Por quê</h4>
-        <ul className="mt-1 list-disc pl-6 text-lg space-y-1">
-          {a.motivos.map((m) => (
-            <li key={m}>{m}</li>
-          ))}
-        </ul>
+        {a.veredito === "pare" ? (
+          <details className="mt-5 rounded-2xl border border-zinc-200 p-4">
+            <summary className="min-h-11 text-lg font-bold text-violet-800">
+              Ver por quê ▾
+            </summary>
+            <ul className="mt-2 list-disc pl-6 text-lg space-y-1">
+              {a.motivos.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          </details>
+        ) : (
+          <>
+            <h4 className="mt-5 text-lg font-bold">Por quê</h4>
+            <ul className="mt-1 list-disc pl-6 text-lg space-y-1">
+              {a.motivos.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          </>
+        )}
         <h4 className="mt-4 text-lg font-bold">O que fazer agora</h4>
         <ol className="mt-1 list-decimal pl-6 text-lg space-y-1">
           {a.passos.map((p) => (

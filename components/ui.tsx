@@ -113,7 +113,7 @@ export function PerguntaPorVez({
             }}
           />
         </div>
-        <p className="mt-6 text-2xl sm:text-3xl font-bold leading-snug text-zinc-900">
+        <p className="mt-6 text-2xl font-bold leading-normal text-zinc-900">
           {p.texto}
         </p>
         <div className="mt-6 grid gap-3 sm:grid-cols-2">

@@ -411,5 +411,27 @@ t(
 );
 t("fala link", entenderFala("mandaram um link por SMS")?.assunto === "link");
 t("fala sem assunto = null", entenderFala("bom dia") === null);
+t(
+  "fala pedindo dinheiro em casa = pedido",
+  entenderFala("uma pessoa aqui em casa me pedindo dinheiro")?.assunto ===
+    "pedido",
+);
+t(
+  "fala emprestado = pedido",
+  entenderFala("querem que eu deixe emprestado")?.assunto === "pedido",
+);
+const escolaConf = avaliarBoleto(
+  decodificarLinha(linhaEscolaOk, hoje),
+  {},
+  semSinais,
+  perfil,
+  hoje,
+  { ref: escola, lido: { beneficiario: "Outra Empresa LTDA" } },
+);
+t(
+  "boleto com quem recebe diferente = frase única",
+  escolaConf.veredito === "pare" &&
+    escolaConf.titulo.includes("mudou quem recebe"),
+);
 console.log(`${ok} ok, ${fail} falhas`);
 if (fail) process.exit(1);

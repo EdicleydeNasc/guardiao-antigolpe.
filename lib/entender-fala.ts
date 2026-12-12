@@ -46,7 +46,7 @@ const REGRAS: { padrao: RegExp; resultado: Entendido }[] = [
     resultado: { assunto: "ligacao", entendi: "uma ligação" },
   },
   {
-    padrao: /pix|transfer|dinheiro|taxa|dep[oó]sito|documento/,
+    padrao: /pix|transfer|dinheiro|pedindo|emprest|taxa|dep[oó]sito|documento/,
     resultado: {
       assunto: "pedido",
       entendi: "um pedido de dinheiro ou documentos",

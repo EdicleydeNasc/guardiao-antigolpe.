@@ -223,7 +223,7 @@ export function AbaPerguntar({
         />
       )}
       {!entrada && !proposta && modo === "falar" && (
-        <EntradaFala propor={propor} />
+        <EntradaFala propor={propor} escolher={confirmar} />
       )}
       {!entrada && modo === "escolher" && (
         <div>
@@ -434,11 +434,18 @@ function criarReconhecedor(): Reconhecedor | null {
   return C ? new C() : null;
 }
 
-function EntradaFala({ propor }: { propor: (e: Entrada) => void }) {
+function EntradaFala({
+  propor,
+  escolher,
+}: {
+  propor: (e: Entrada) => void;
+  escolher: (e: Entrada) => void;
+}) {
   const [suportado, setSuportado] = useState(false);
   const [ouvindo, setOuvindo] = useState(false);
   const [texto, setTexto] = useState("");
   const [erro, setErro] = useState("");
+  const [naoEntendi, setNaoEntendi] = useState(false);
   const rec = useRef<Reconhecedor | null>(null);
   const final = useRef("");
 
@@ -453,10 +460,7 @@ function EntradaFala({ propor }: { propor: (e: Entrada) => void }) {
     if (!falado) return;
     const e = entenderFala(falado);
     if (e) propor({ ...e, entendi: `${e.entendi} ("${falado}")` });
-    else
-      setErro(
-        "Não entendi do que se trata. Tente de novo ou toque numa frase abaixo.",
-      );
+    else setNaoEntendi(true);
   }
 
   function falar() {
@@ -472,6 +476,7 @@ function EntradaFala({ propor }: { propor: (e: Entrada) => void }) {
     final.current = "";
     setTexto("");
     setErro("");
+    setNaoEntendi(false);
     r.onresult = (ev) => {
       const t = Array.from(ev.results)
         .map((x) => x[0].transcript)
@@ -538,22 +543,50 @@ function EntradaFala({ propor }: { propor: (e: Entrada) => void }) {
           ou toque numa frase abaixo.
         </p>
       )}
-      <p className="text-lg font-semibold text-zinc-700">
-        Ou toque numa frase de exemplo:
-      </p>
-      <div className="grid gap-3">
+      {naoEntendi && (
+        <div className="anima-entrar rounded-3xl bg-white border border-zinc-200 p-5">
+          <p className="text-2xl font-bold text-zinc-900">É sobre o quê?</p>
+          <div className="mt-4 grid gap-3">
+            <BotaoGrande
+              onClick={() =>
+                escolher({
+                  assunto: "pedido",
+                  entendi: "um pedido de dinheiro",
+                })
+              }
+            >
+              🤝 Pedido de dinheiro
+            </BotaoGrande>
+            <BotaoGrande
+              onClick={() =>
+                escolher({ assunto: "boleto", entendi: "um boleto ou conta" })
+              }
+            >
+              🧾 Boleto ou conta
+            </BotaoGrande>
+            <BotaoGrande
+              onClick={() =>
+                escolher({ assunto: "link", entendi: "um link ou mensagem" })
+              }
+            >
+              🔗 Link ou mensagem
+            </BotaoGrande>
+          </div>
+        </div>
+      )}
+      <button
+        onClick={pedirAjuda}
+        className="min-h-14 w-full rounded-2xl bg-[var(--cor-pare)] px-5 text-left text-lg font-bold text-white"
+      >
+        &ldquo;Não estou conseguindo&rdquo;
+      </button>
+      <ExemplosParaTestar>
         {FRASES.map((f) => (
           <BotaoGrande key={f.frase} onClick={() => propor(f)}>
             &ldquo;{f.frase}&rdquo;
           </BotaoGrande>
         ))}
-        <button
-          onClick={pedirAjuda}
-          className="min-h-14 rounded-2xl bg-[var(--cor-pare)] px-5 text-left text-lg font-bold text-white"
-        >
-          &ldquo;Não estou conseguindo&rdquo;
-        </button>
-      </div>
+      </ExemplosParaTestar>
     </div>
   );
 }
@@ -580,6 +613,7 @@ function VerificarBoleto({
   const [exemplo, setExemplo] = useState<ExemploBoleto | null>(null);
   const [valor, setValor] = useState("");
   const [valorAtual, setValorAtual] = useState<string | null>(null);
+  const [tipo, setTipo] = useState("");
   const [banco, setBanco] = useState("");
   const [sinais, setSinais] = useState<SinaisBoleto>(SINAIS_VAZIOS);
   const [res, setRes] = useState<Avaliacao | null>(null);
@@ -665,7 +699,7 @@ function VerificarBoleto({
     registrar({
       tipo: "boleto",
       veredito: res.veredito,
-      resumo: exemplo ? exemplo.titulo : "Boleto colado",
+      resumo: exemplo ? exemplo.titulo : tipo.trim() || "Boleto colado",
       impressao: h.slice(0, 12),
     });
     setSalvo(true);
@@ -679,118 +713,24 @@ function VerificarBoleto({
       <h2 className="text-2xl sm:text-3xl font-bold text-zinc-900">
         🧾 Conferir um boleto
       </h2>
-      <div>
-        <p className="text-lg font-bold text-zinc-900">
-          Escolha um exemplo (sem digitar nada):
-        </p>
-        <div className="mt-2 grid gap-3 sm:grid-cols-2">
-          {exemplos.map((e) => (
-            <BotaoGrande
-              key={e.id}
-              ativo={exemplo?.id === e.id}
-              onClick={() => usarExemplo(e)}
-            >
-              {e.titulo}
-            </BotaoGrande>
-          ))}
-        </div>
-      </div>
+      <label className="block">
+        <span className="text-lg font-bold text-zinc-900">
+          Qual é o tipo do boleto?
+        </span>
+        <input
+          value={tipo}
+          onChange={(e) => setTipo(e.target.value)}
+          className="mt-2 w-full min-h-14 rounded-2xl border border-zinc-300 bg-white px-4 text-lg text-zinc-900 placeholder:text-zinc-400"
+          placeholder="Ex.: conta de internet, mensalidade da escola, boleto atualizado"
+        />
+      </label>
       {exemplo && (
         <blockquote className="rounded-2xl bg-white border-l-4 border-violet-700 p-4 text-lg text-zinc-800">
           <b>A situação:</b> {exemplo.mensagem}
         </blockquote>
       )}
-      {exemplo?.lido && (
-        <p className="rounded-2xl bg-violet-50 p-4 text-base text-zinc-800">
-          📷 <b>O que eu li no print</b> (leitura simulada): quem recebe{" "}
-          <b>{exemplo.lido.beneficiario}</b>, CNPJ <b>{exemplo.lido.cnpj}</b>,
-          site <b>{exemplo.lido.site}</b>.
-        </p>
-      )}
-      <div className="rounded-2xl bg-white border border-zinc-200 p-4 space-y-3">
-        <label className="block">
-          <span className="text-lg font-bold text-zinc-900">
-            ⭐ Comparar com um boleto de confiança
-          </span>
-          <span className="block text-base text-zinc-700">
-            Um boleto dessa empresa que você já pagou e deu certo. Eu mostro o
-            que mudou.
-          </span>
-          <select
-            value={confId}
-            onChange={(e) => {
-              setConfId(e.target.value);
-              setRes(null);
-            }}
-            className="mt-2 w-full min-h-14 rounded-2xl border border-zinc-300 bg-white px-4 text-lg text-zinc-900"
-          >
-            <option value="">Não comparar</option>
-            {confiaveis.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.empresa} (salvo em {c.salvoEm})
-                {c.ficticio ? " · exemplo" : ""}
-              </option>
-            ))}
-          </select>
-        </label>
-        {refConf && (
-          <p className="text-base text-zinc-700">
-            Salvo: {refConf.bancoNome}, {brl(refConf.valor)}
-            {refConf.beneficiario ? `, ${refConf.beneficiario}` : ""}
-            {refConf.cnpj ? `, CNPJ ${formatarCnpj(refConf.cnpj)}` : ""}
-            {refConf.site ? `, ${refConf.site}` : ""}.
-          </p>
-        )}
-        {!exemplo && (
-          <details className="text-base">
-            <summary className="min-h-11 font-bold text-violet-800">
-              O que o boleto mostra além dos números (opcional)
-            </summary>
-            <p className="text-zinc-700">
-              Os números do boleto não trazem CNPJ nem nome. Na versão real, eu
-              leio isso da foto.
-            </p>
-            <div className="mt-2 grid gap-3 sm:grid-cols-3">
-              <input
-                value={lido.beneficiario ?? ""}
-                onChange={(e) => {
-                  setLido({ ...lido, beneficiario: e.target.value });
-                  setRes(null);
-                }}
-                placeholder="Quem recebe"
-                className="min-h-12 rounded-xl border border-zinc-300 px-3 text-lg"
-              />
-              <input
-                value={lido.cnpj ?? ""}
-                onChange={(e) => {
-                  setLido({ ...lido, cnpj: e.target.value });
-                  setRes(null);
-                }}
-                placeholder="CNPJ"
-                inputMode="numeric"
-                className="min-h-12 rounded-xl border border-zinc-300 px-3 text-lg"
-              />
-              <input
-                value={lido.site ?? ""}
-                onChange={(e) => {
-                  setLido({ ...lido, site: e.target.value });
-                  setRes(null);
-                }}
-                placeholder="Site"
-                className="min-h-12 rounded-xl border border-zinc-300 px-3 text-lg"
-              />
-            </div>
-          </details>
-        )}
-      </div>
-      <details
-        open={!exemplo}
-        className="rounded-2xl bg-white border border-zinc-200 p-4"
-      >
-        <summary className="min-h-11 text-lg font-bold text-violet-800">
-          {exemplo ? "Ver os números do boleto ▾" : "Números do boleto"}
-        </summary>
-        <div className="mt-3 space-y-4">
+      <div className="rounded-2xl bg-white border border-zinc-200 p-4">
+        <div className="space-y-4">
           <label className="block">
             <span className="text-lg font-bold text-zinc-900">
               Cole ou fale os números do boleto
@@ -886,6 +826,96 @@ function VerificarBoleto({
             </label>
           </div>
         </div>
+      </div>
+      <details className="rounded-2xl bg-white border border-zinc-200 p-4">
+        <summary className="min-h-11 text-lg font-bold text-violet-800">
+          Comparar com um boleto que já paguei (opcional)
+        </summary>
+        <div className="mt-3 space-y-3">
+          {exemplo?.lido && (
+            <p className="rounded-2xl bg-violet-50 p-4 text-base text-zinc-800">
+              📷 <b>O que eu li no print</b> (leitura simulada): quem recebe{" "}
+              <b>{exemplo.lido.beneficiario}</b>, CNPJ{" "}
+              <b>{exemplo.lido.cnpj}</b>, site <b>{exemplo.lido.site}</b>.
+            </p>
+          )}
+          <div className="rounded-2xl bg-white border border-zinc-200 p-4 space-y-3">
+            <label className="block">
+              <span className="text-lg font-bold text-zinc-900">
+                ⭐ Comparar com um boleto de confiança
+              </span>
+              <span className="block text-base text-zinc-700">
+                Um boleto dessa empresa que você já pagou e deu certo. Eu mostro
+                o que mudou.
+              </span>
+              <select
+                value={confId}
+                onChange={(e) => {
+                  setConfId(e.target.value);
+                  setRes(null);
+                }}
+                className="mt-2 w-full min-h-14 rounded-2xl border border-zinc-300 bg-white px-4 text-lg text-zinc-900"
+              >
+                <option value="">Não comparar</option>
+                {confiaveis.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.empresa} (salvo em {c.salvoEm})
+                    {c.ficticio ? " · exemplo" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {refConf && (
+              <p className="text-base text-zinc-700">
+                Salvo: {refConf.bancoNome}, {brl(refConf.valor)}
+                {refConf.beneficiario ? `, ${refConf.beneficiario}` : ""}
+                {refConf.cnpj ? `, CNPJ ${formatarCnpj(refConf.cnpj)}` : ""}
+                {refConf.site ? `, ${refConf.site}` : ""}.
+              </p>
+            )}
+            {!exemplo && (
+              <details className="text-base">
+                <summary className="min-h-11 font-bold text-violet-800">
+                  O que o boleto mostra além dos números (opcional)
+                </summary>
+                <p className="text-zinc-700">
+                  Os números do boleto não trazem CNPJ nem nome. Na versão real,
+                  eu leio isso da foto.
+                </p>
+                <div className="mt-2 grid gap-3 sm:grid-cols-3">
+                  <input
+                    value={lido.beneficiario ?? ""}
+                    onChange={(e) => {
+                      setLido({ ...lido, beneficiario: e.target.value });
+                      setRes(null);
+                    }}
+                    placeholder="Quem recebe"
+                    className="min-h-12 rounded-xl border border-zinc-300 px-3 text-lg"
+                  />
+                  <input
+                    value={lido.cnpj ?? ""}
+                    onChange={(e) => {
+                      setLido({ ...lido, cnpj: e.target.value });
+                      setRes(null);
+                    }}
+                    placeholder="CNPJ"
+                    inputMode="numeric"
+                    className="min-h-12 rounded-xl border border-zinc-300 px-3 text-lg"
+                  />
+                  <input
+                    value={lido.site ?? ""}
+                    onChange={(e) => {
+                      setLido({ ...lido, site: e.target.value });
+                      setRes(null);
+                    }}
+                    placeholder="Site"
+                    className="min-h-12 rounded-xl border border-zinc-300 px-3 text-lg"
+                  />
+                </div>
+              </details>
+            )}
+          </div>
+        </div>
       </details>
       <PerguntaPorVez
         key={`boleto-${exemplo?.id ?? "manual"}`}
@@ -940,7 +970,32 @@ function VerificarBoleto({
           )}
         </div>
       )}
+      <ExemplosParaTestar>
+        {exemplos.map((e) => (
+          <BotaoGrande
+            key={e.id}
+            ativo={exemplo?.id === e.id}
+            onClick={() => {
+              usarExemplo(e);
+              window.scrollTo(0, 0);
+            }}
+          >
+            {e.titulo}
+          </BotaoGrande>
+        ))}
+      </ExemplosParaTestar>
     </div>
+  );
+}
+
+function ExemplosParaTestar({ children }: { children: React.ReactNode }) {
+  return (
+    <details className="rounded-2xl border border-dashed border-zinc-300 p-4">
+      <summary className="min-h-11 text-lg font-bold text-zinc-600">
+        Exemplos para testar (opcional)
+      </summary>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">{children}</div>
+    </details>
   );
 }
 
@@ -1212,6 +1267,53 @@ const PEDIDOS_EXEMPLO: {
   },
 ];
 
+const INTRO_PEDIDO: {
+  pergunta: string;
+  opcoes: { rotulo: string; respostas: Record<string, boolean> }[];
+}[] = [
+  {
+    pergunta: "Pedindo dinheiro para quê?",
+    opcoes: [
+      {
+        rotulo: "Para eu receber um dinheiro",
+        respostas: { taxa: true, retorno: false },
+      },
+      { rotulo: "Para investir", respostas: { taxa: false, retorno: true } },
+      {
+        rotulo: "Uma emergência ou um favor",
+        respostas: { taxa: false, retorno: false },
+      },
+      { rotulo: "Outro motivo", respostas: { taxa: false, retorno: false } },
+    ],
+  },
+  {
+    pergunta: "Quem pediu?",
+    opcoes: [
+      { rotulo: "Alguém da família ou conhecido", respostas: {} },
+      { rotulo: "Banco, INSS, advogado ou juiz", respostas: {} },
+      { rotulo: "Alguém que eu não conheço", respostas: {} },
+    ],
+  },
+  {
+    pergunta: "Por onde pediu?",
+    opcoes: [
+      {
+        rotulo: "Pessoalmente",
+        respostas: { visita: true, videochamada: false },
+      },
+      {
+        rotulo: "Vídeo, áudio ou ligação",
+        respostas: { visita: false, videochamada: true },
+      },
+      {
+        rotulo: "Mensagem (WhatsApp, SMS)",
+        respostas: { visita: false, videochamada: false },
+      },
+    ],
+  },
+];
+const RESPONDIDAS_NA_INTRO = ["taxa", "retorno", "visita", "videochamada"];
+
 function VerificarPedido({
   perfil,
   registrar,
@@ -1227,6 +1329,7 @@ function VerificarPedido({
     ini?.respostas ?? {},
   );
   const [empresa, setEmpresa] = useState(ini?.empresa ?? "");
+  const [etapa, setEtapa] = useState(0);
   const [valor, setValor] = useState(ini?.valor ?? "");
   const [res, setRes] = useState<Avaliacao | null>(null);
   const [salvo, setSalvo] = useState(false);
@@ -1257,114 +1360,143 @@ function VerificarPedido({
       <h2 className="text-2xl sm:text-3xl font-bold text-zinc-900">
         🤝 Pediram dinheiro, documentos ou ofereceram um ganho?
       </h2>
-      <div>
-        <p className="text-lg font-bold text-zinc-900">
-          Escolha um exemplo (sem digitar nada):
-        </p>
-        <div className="mt-2 grid gap-3 sm:grid-cols-2">
-          {PEDIDOS_EXEMPLO.map((e) => (
-            <BotaoGrande
-              key={e.id}
-              ativo={exemplo?.id === e.id}
-              onClick={() => usar(e)}
-            >
-              {e.titulo}
-            </BotaoGrande>
-          ))}
+      {!exemplo && etapa < INTRO_PEDIDO.length && (
+        <div
+          key={INTRO_PEDIDO[etapa].pergunta}
+          className="anima-entrar rounded-3xl bg-white border border-zinc-200 p-5 sm:p-7"
+        >
+          <p className="text-2xl sm:text-3xl font-bold leading-snug text-zinc-900">
+            {INTRO_PEDIDO[etapa].pergunta}
+          </p>
+          <div className="mt-6 grid gap-3">
+            {INTRO_PEDIDO[etapa].opcoes.map((o) => (
+              <BotaoGrande
+                key={o.rotulo}
+                onClick={() => {
+                  setResp((r) => ({ ...r, ...o.respostas }));
+                  setEtapa(etapa + 1);
+                }}
+              >
+                {o.rotulo}
+              </BotaoGrande>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
       {exemplo && (
         <blockquote className="rounded-2xl bg-white border-l-4 border-violet-700 p-4 text-lg text-zinc-800">
           <b>A situação:</b> {exemplo.mensagem}
         </blockquote>
       )}
-      <PerguntaPorVez
-        key={`pedido-${exemplo?.id ?? "manual"}`}
-        perguntas={PERGUNTAS_PEDIDO}
-        comecarNoResumo={!!exemplo}
-        respostas={resp}
-        onResponder={(id, v) => {
-          setResp((r) => ({ ...r, [id]: v === true }));
-          setRes(null);
-        }}
-        fim={
-          <>
-            <details className="rounded-2xl bg-white border border-zinc-200 p-4">
-              <summary className="min-h-11 text-lg font-bold text-violet-800">
-                Disseram o nome de uma empresa? (opcional) ▾
-              </summary>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {EMPRESAS_EXEMPLO.map((n) => (
-                  <BotaoGrande
-                    key={n}
-                    ativo={empresa === n}
-                    onClick={() => {
-                      setEmpresa(n);
-                      setRes(null);
-                    }}
-                  >
-                    {n}
-                  </BotaoGrande>
-                ))}
-              </div>
-              <input
-                value={empresa}
-                onChange={(e) => {
-                  setEmpresa(e.target.value);
-                  setRes(null);
+      {(exemplo || etapa >= INTRO_PEDIDO.length) && (
+        <PerguntaPorVez
+          key={`pedido-${exemplo?.id ?? "manual"}`}
+          perguntas={
+            exemplo
+              ? PERGUNTAS_PEDIDO
+              : PERGUNTAS_PEDIDO.filter(
+                  (q) => !RESPONDIDAS_NA_INTRO.includes(q.id),
+                )
+          }
+          comecarNoResumo={!!exemplo}
+          respostas={resp}
+          onResponder={(id, v) => {
+            setResp((r) => ({ ...r, [id]: v === true }));
+            setRes(null);
+          }}
+          fim={
+            <>
+              <details className="rounded-2xl bg-white border border-zinc-200 p-4">
+                <summary className="min-h-11 text-lg font-bold text-violet-800">
+                  Disseram o nome de uma empresa? (opcional) ▾
+                </summary>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {EMPRESAS_EXEMPLO.map((n) => (
+                    <BotaoGrande
+                      key={n}
+                      ativo={empresa === n}
+                      onClick={() => {
+                        setEmpresa(n);
+                        setRes(null);
+                      }}
+                    >
+                      {n}
+                    </BotaoGrande>
+                  ))}
+                </div>
+                <input
+                  value={empresa}
+                  onChange={(e) => {
+                    setEmpresa(e.target.value);
+                    setRes(null);
+                  }}
+                  className="mt-3 w-full min-h-14 rounded-2xl border border-zinc-300 bg-white px-4 text-lg text-zinc-900"
+                  placeholder="Nome da empresa ou do escritório"
+                />
+                <p className="mt-2 text-base text-zinc-600">
+                  Confiro numa lista de alertas. Nesta demonstração a lista é
+                  fictícia, inspirada na lista pública de alertas da CVM.
+                </p>
+              </details>
+              <label className="block rounded-2xl bg-white border border-zinc-200 p-4">
+                <span className="text-lg font-bold text-zinc-900">
+                  Quanto estão pedindo?{" "}
+                  <span className="font-normal text-zinc-600">(opcional)</span>
+                </span>
+                <input
+                  value={valor}
+                  onChange={(e) => {
+                    setValor(e.target.value);
+                    setRes(null);
+                  }}
+                  inputMode="decimal"
+                  className="mt-2 w-full min-h-14 rounded-2xl border border-zinc-300 bg-white px-4 text-lg text-zinc-900"
+                  placeholder="Ex.: 1.200"
+                />
+                <span className="mt-2 block text-base text-zinc-600">
+                  Acima de{" "}
+                  {VALOR_ALTO.toLocaleString("pt-BR", {
+                    style: "currency",
+                    currency: "BRL",
+                  })}
+                  , eu sugiro esperar 24 horas e falar com alguém de confiança.
+                </span>
+              </label>
+              <button
+                onClick={() => {
+                  setRes(
+                    avaliarPedido(
+                      resp,
+                      empresa,
+                      perfil,
+                      valorNum > 0 ? valorNum : undefined,
+                    ),
+                  );
+                  setSalvo(false);
                 }}
-                className="mt-3 w-full min-h-14 rounded-2xl border border-zinc-300 bg-white px-4 text-lg text-zinc-900"
-                placeholder="Nome da empresa ou do escritório"
-              />
-              <p className="mt-2 text-base text-zinc-600">
-                Confiro numa lista de alertas. Nesta demonstração a lista é
-                fictícia, inspirada na lista pública de alertas da CVM.
-              </p>
-            </details>
-            <label className="block rounded-2xl bg-white border border-zinc-200 p-4">
-              <span className="text-lg font-bold text-zinc-900">
-                Quanto estão pedindo?{" "}
-                <span className="font-normal text-zinc-600">(opcional)</span>
-              </span>
-              <input
-                value={valor}
-                onChange={(e) => {
-                  setValor(e.target.value);
-                  setRes(null);
-                }}
-                inputMode="decimal"
-                className="mt-2 w-full min-h-14 rounded-2xl border border-zinc-300 bg-white px-4 text-lg text-zinc-900"
-                placeholder="Ex.: 1.200"
-              />
-              <span className="mt-2 block text-base text-zinc-600">
-                Acima de{" "}
-                {VALOR_ALTO.toLocaleString("pt-BR", {
-                  style: "currency",
-                  currency: "BRL",
-                })}
-                , eu sugiro esperar 24 horas e falar com alguém de confiança.
-              </span>
-            </label>
-            <button
-              onClick={() => {
-                setRes(
-                  avaliarPedido(
-                    resp,
-                    empresa,
-                    perfil,
-                    valorNum > 0 ? valorNum : undefined,
-                  ),
-                );
-                setSalvo(false);
-              }}
-              className="w-full min-h-16 rounded-2xl bg-violet-700 text-xl font-bold text-white"
-            >
-              Isso é golpe?
-            </button>
-          </>
-        }
-      />
+                className="w-full min-h-16 rounded-2xl bg-violet-700 text-xl font-bold text-white"
+              >
+                Isso é golpe?
+              </button>
+            </>
+          }
+        />
+      )}
       {res && <CartaoVeredito a={res} onSalvar={salvar} salvo={salvo} />}
+      <ExemplosParaTestar>
+        {PEDIDOS_EXEMPLO.map((e) => (
+          <BotaoGrande
+            key={e.id}
+            ativo={exemplo?.id === e.id}
+            onClick={() => {
+              usar(e);
+              window.scrollTo(0, 0);
+            }}
+          >
+            {e.titulo}
+          </BotaoGrande>
+        ))}
+      </ExemplosParaTestar>
     </div>
   );
 }

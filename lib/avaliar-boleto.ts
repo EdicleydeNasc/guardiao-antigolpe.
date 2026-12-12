@@ -54,6 +54,7 @@ export function avaliarBoleto(
   if (!r.valido) pare.push(...r.erros);
 
   // 2a. Boleto de confiança
+  let mudouQuemRecebe = false;
   if (conf && r.valido) {
     const c = compararComConfianca(
       conf.ref,
@@ -70,6 +71,7 @@ export function avaliarBoleto(
         texto: `Comparado com o boleto salvo. ${m.texto}`,
         ok: false,
       });
+    if (c.mudou.some((m) => m.grave)) mudouQuemRecebe = true;
     if (c.mudou.length) {
       const lista = c.mudou.map((m) => m.texto).join(". ");
       (c.mudou.some((m) => m.grave) ? pare : confira).push(
@@ -202,7 +204,9 @@ export function avaliarBoleto(
     );
     return {
       veredito: "pare",
-      titulo: "Pare. Não pague este boleto.",
+      titulo: mudouQuemRecebe
+        ? "Este boleto não é igual ao que você pagou antes: mudou quem recebe."
+        : "Pare. Não pague este boleto.",
       motivos: [...pare, ...confira],
       passos,
       checagens,
