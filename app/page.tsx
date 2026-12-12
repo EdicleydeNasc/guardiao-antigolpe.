@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { PERFIS, type PerfilId } from "@/lib/perfis";
+import { PERFIS } from "@/lib/perfis";
 import { VERSAO_REGRAS } from "@/lib/tipos";
 import {
   lerHistorico,
@@ -48,7 +48,6 @@ export default function Home() {
     instituicao ? m.id === "painel" : m.id !== "painel",
   );
   const [reinicio, setReinicio] = useState(0);
-  const [perfilId, setPerfilId] = useState<PerfilId>("mulher50");
   const [itens, setItens] = useState<ItemHistorico[]>([]);
 
   // A página inicial é a landing; "#app" abre o aplicativo (mesmo endereço, sem servidor).
@@ -105,22 +104,8 @@ export default function Home() {
   }
   useEffect(() => {
     setItens(lerHistorico());
-    try {
-      const p = localStorage.getItem("guardiao:v1:perfil");
-      if (p === "mulher50" || p === "mae") setPerfilId(p);
-    } catch {
-      /* ignora */
-    }
   }, []);
-  const perfil = PERFIS[perfilId];
-  function trocarPerfil(id: PerfilId) {
-    setPerfilId(id);
-    try {
-      localStorage.setItem("guardiao:v1:perfil", id);
-    } catch {
-      /* ignora */
-    }
-  }
+  const perfil = PERFIS.mulher50;
   function atualizar(novos: ItemHistorico[]) {
     setItens(novos);
     salvarHistorico(novos);
@@ -176,7 +161,18 @@ export default function Home() {
   if (tela === "apresentacao")
     return (
       <ModoApresentacao
-        abrirPainel={() => abrirApp("painel")}
+        abrirHistorico={() => {
+          atualizar([
+            ...exemplosHistorico(VERSAO_REGRAS).filter(
+              (e) => !itens.some((i) => i.id === e.id),
+            ),
+            ...itens,
+          ]);
+          setAba("historico");
+          setTela("app");
+          window.location.hash = "app";
+          window.scrollTo(0, 0);
+        }}
         sair={() => {
           setTela("landing");
           window.location.hash = "inicio";
@@ -235,7 +231,7 @@ export default function Home() {
               </button>
             </div>
             <p className="mt-2 text-sm font-bold uppercase tracking-wide text-zinc-500">
-              {instituicao ? "Área da instituição" : "Área do cliente"}
+              {instituicao ? "Sou instituição" : "Conferir para mim"}
             </p>
             {itensMenu.map((m) => (
               <button
@@ -250,29 +246,6 @@ export default function Home() {
                 <span className="block text-base text-zinc-600">{m.desc}</span>
               </button>
             ))}
-            {!instituicao && (
-              <div className="mt-3 rounded-2xl border border-zinc-200 p-4">
-                <p className="text-base font-bold text-zinc-900">
-                  Conferir para
-                </p>
-                <div
-                  role="group"
-                  aria-label="Para quem é a conferência"
-                  className="mt-2 grid grid-cols-2 gap-2"
-                >
-                  {(Object.keys(PERFIS) as PerfilId[]).map((id) => (
-                    <button
-                      key={id}
-                      onClick={() => trocarPerfil(id)}
-                      aria-pressed={perfilId === id}
-                      className={`min-h-12 rounded-xl px-3 text-base font-bold border ${perfilId === id ? "bg-violet-700 border-violet-700 text-white" : "bg-white border-zinc-300 text-zinc-800"}`}
-                    >
-                      {PERFIS[id].nome}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
             <p className="mt-3 rounded-2xl bg-zinc-100 p-4 text-base text-zinc-800">
               🔒 O {NOME_APP} nunca pede senha, código nem dados do banco, e não
               manda link por SMS. Se alguém pedir em nome dele, é golpe.

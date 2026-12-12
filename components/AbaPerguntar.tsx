@@ -81,58 +81,6 @@ const SINAIS_VAZIOS: SinaisBoleto = {
 const brl = (v: number) =>
   v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-const PRINTS: (Entrada & { rotulo: string; preview: string })[] = [
-  {
-    rotulo: 'Print de e-mail: "atualize seu cadastro"',
-    preview: '"Atualize seus dados em www.\u0456tau.com.br/atualizar"',
-    assunto: "link",
-    link: "https://www.\u0456tau.com.br/atualizar",
-    entendi: "um e-mail com o link www.\u0456tau.com.br/atualizar",
-  },
-  {
-    rotulo: "Print do WhatsApp: boleto da escola",
-    preview:
-      '"Mãe, a escola mudou o banco. Pague hoje para não perder a vaga." + boleto em PDF',
-    assunto: "boleto",
-    boleto: "escola",
-    entendi:
-      "um boleto da escola enviado por WhatsApp, dizendo que o banco mudou",
-  },
-  {
-    rotulo: "Print de SMS: link de desbloqueio",
-    preview:
-      '"Sua conta foi bloqueada. Regularize em caixa-desbloqueio.net/pix"',
-    assunto: "link",
-    link: "https://caixa-desbloqueio.net/pix",
-    entendi: "um SMS com o link caixa-desbloqueio.net/pix",
-  },
-  {
-    rotulo: "Print do WhatsApp: falso advogado",
-    preview:
-      '"A senhora ganhou um processo de R$ 18 mil. Pague R$ 1.200 de custas hoje."',
-    assunto: "pedido",
-    pedido: "advogado",
-    entendi:
-      "uma mensagem de advogado pedindo uma taxa para você receber dinheiro",
-  },
-  {
-    rotulo: 'Print de videochamada: "audiência" com o juiz',
-    preview:
-      'Videochamada com "juiz" e "advogado": "Para liberar seus R$ 2 milhões, faça hoje um Pix de R$ 108 mil para as custas."',
-    assunto: "pedido",
-    pedido: "videochamada",
-    entendi:
-      'uma videochamada de "audiência" pedindo Pix para liberar dinheiro',
-  },
-  {
-    rotulo: "Foto do boleto da internet",
-    preview: "Boleto da operadora de internet, R$ 129,90",
-    assunto: "boleto",
-    boleto: "internet",
-    entendi: "o boleto da conta de internet",
-  },
-];
-
 const FRASES: (Entrada & { frase: string })[] = [
   {
     frase: "Recebi um boleto da escola dizendo que o banco mudou",
@@ -194,6 +142,10 @@ export function AbaPerguntar({
     setEntrada(null);
     setProposta(null);
   };
+  const propor = (e: Entrada) => {
+    setProposta(e);
+    window.scrollTo(0, 0);
+  };
   const confirmar = (e: Entrada) => {
     setEntrada(e);
     setProposta(null);
@@ -243,8 +195,36 @@ export function AbaPerguntar({
       >
         ← Voltar ao início
       </button>
-      {!entrada && modo === "foto" && <EntradaFoto propor={setProposta} />}
-      {!entrada && modo === "falar" && <EntradaFala propor={setProposta} />}
+      {proposta && !entrada && (
+        <div className="anima-entrar mb-6 rounded-3xl border-2 border-violet-700 bg-white p-5">
+          <p className="text-2xl font-bold text-zinc-900">
+            Entendi assim: {proposta.entendi}.
+          </p>
+          <p className="mt-1 text-xl text-zinc-800">É isso?</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <button
+              onClick={() => confirmar(proposta)}
+              className="min-h-14 rounded-2xl bg-violet-700 text-xl font-bold text-white"
+            >
+              Sim, é isso
+            </button>
+            <button
+              onClick={() => setProposta(null)}
+              className="min-h-14 rounded-2xl border border-zinc-300 bg-white text-xl font-bold text-zinc-800"
+            >
+              Não, escolher outro
+            </button>
+          </div>
+        </div>
+      )}
+      {!entrada && !proposta && modo === "foto" && (
+        <EntradaFoto
+          escolher={(assunto) => confirmar({ assunto, entendi: "" })}
+        />
+      )}
+      {!entrada && !proposta && modo === "falar" && (
+        <EntradaFala propor={propor} />
+      )}
       {!entrada && modo === "escolher" && (
         <div>
           <h2 className="text-2xl sm:text-3xl font-bold text-zinc-900">
@@ -271,28 +251,6 @@ export function AbaPerguntar({
             >
               🤝&nbsp; Pedido de dinheiro ou documentos
             </BotaoGrande>
-          </div>
-        </div>
-      )}
-      {proposta && !entrada && (
-        <div className="anima-entrar mt-6 rounded-3xl border-2 border-violet-700 bg-white p-5">
-          <p className="text-2xl font-bold text-zinc-900">
-            Entendi assim: {proposta.entendi}.
-          </p>
-          <p className="mt-1 text-xl text-zinc-800">É isso?</p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <button
-              onClick={() => confirmar(proposta)}
-              className="min-h-14 rounded-2xl bg-violet-700 text-xl font-bold text-white"
-            >
-              Sim, é isso
-            </button>
-            <button
-              onClick={() => setProposta(null)}
-              className="min-h-14 rounded-2xl border border-zinc-300 bg-white text-xl font-bold text-zinc-800"
-            >
-              Não, escolher outro
-            </button>
           </div>
         </div>
       )}
@@ -328,62 +286,128 @@ export function AbaPerguntar({
   );
 }
 
-function EntradaFoto({ propor }: { propor: (e: Entrada) => void }) {
-  const [imagem, setImagem] = useState<string | null>(null);
+const ASSUNTOS: { assunto: Entrada["assunto"]; rotulo: string }[] = [
+  { assunto: "boleto", rotulo: "🧾 Boleto" },
+  { assunto: "ligacao", rotulo: "📞 Ligação" },
+  { assunto: "link", rotulo: "🔗 Link" },
+  { assunto: "pedido", rotulo: "🤝 Pedido de dinheiro" },
+];
+
+function EntradaFoto({
+  escolher,
+}: {
+  escolher: (a: Entrada["assunto"]) => void;
+}) {
+  const [arquivo, setArquivo] = useState<{ url?: string; nome: string } | null>(
+    null,
+  );
   useEffect(
     () => () => {
-      if (imagem) URL.revokeObjectURL(imagem);
+      if (arquivo?.url) URL.revokeObjectURL(arquivo.url);
     },
-    [imagem],
+    [arquivo],
   );
   return (
     <div className="anima-entrar space-y-5">
-      <h2 className="text-2xl sm:text-3xl font-bold text-zinc-900">
-        📷 Mande a foto ou o print
-      </h2>
-      <label className="flex min-h-20 cursor-pointer items-center justify-center rounded-3xl border-4 border-dashed border-violet-500 bg-violet-50 px-4 text-center text-xl font-bold text-violet-900">
-        Escolher foto ou print do celular
+      <label className="flex min-h-64 cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border-4 border-dashed border-violet-500 bg-violet-50 px-4 text-center">
+        <span className="text-6xl" aria-hidden>
+          📷
+        </span>
+        <span className="text-2xl font-bold text-violet-900">
+          Anexe aqui a foto ou o print do celular
+        </span>
+        <span className="text-base text-zinc-600">
+          JPG, PNG, HEIC, WEBP ou PDF
+        </span>
         <input
           type="file"
-          accept="image/*"
+          accept="image/jpeg,image/png,image/heic,image/heif,image/webp,application/pdf"
           className="sr-only"
           onChange={(e) => {
             const f = e.target.files?.[0];
-            if (f) setImagem(URL.createObjectURL(f));
+            if (!f) return;
+            const imagem = /^image\/(jpeg|png|webp)$/.test(f.type);
+            setArquivo({
+              url: imagem ? URL.createObjectURL(f) : undefined,
+              nome: f.name,
+            });
           }}
         />
       </label>
-      {imagem && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={imagem}
-          alt="Imagem que você escolheu"
-          className="max-h-64 rounded-2xl border-2 border-zinc-200"
-        />
+      {arquivo && (
+        <div className="anima-entrar space-y-4">
+          {arquivo.url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={arquivo.url}
+              alt="Arquivo que você anexou"
+              className="mx-auto max-h-64 rounded-2xl border-2 border-zinc-200"
+            />
+          ) : (
+            <p className="rounded-2xl border-2 border-zinc-200 bg-white p-4 text-lg font-semibold text-zinc-900">
+              📄 {arquivo.nome}
+            </p>
+          )}
+          <p className="rounded-2xl bg-amber-100 p-4 text-lg text-zinc-900">
+            <b>Leitura simulada nesta demonstração.</b> O arquivo não sai do seu
+            aparelho.
+          </p>
+          <p className="text-2xl font-bold text-zinc-900">Do que se trata?</p>
+          <div className="grid grid-cols-2 gap-3">
+            {ASSUNTOS.map((x) => (
+              <BotaoGrande key={x.assunto} onClick={() => escolher(x.assunto)}>
+                {x.rotulo}
+              </BotaoGrande>
+            ))}
+          </div>
+        </div>
       )}
-      <p className="rounded-2xl bg-amber-100 p-4 text-lg text-zinc-900">
-        <b>Leitura simulada nesta demonstração.</b> A imagem não sai do seu
-        aparelho. Na versão real, eu leio sozinho o código de barras e o texto e
-        pergunto &quot;é isso?&quot;. Agora, toque no print mais parecido com o
-        seu:
-      </p>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {PRINTS.map((p) => (
-          <button
-            key={p.rotulo}
-            onClick={() => propor(p)}
-            className="rounded-2xl border border-zinc-300 bg-white p-4 text-left hover:border-violet-500"
-          >
-            <span className="block text-lg font-bold text-zinc-900">
-              {p.rotulo}
-            </span>
-            <span className="mt-2 block rounded-xl bg-zinc-100 p-3 text-base text-zinc-800">
-              {p.preview}
-            </span>
-          </button>
-        ))}
-      </div>
     </div>
+  );
+}
+
+function BotaoDitar({ aoDitar }: { aoDitar: (digitos: string) => void }) {
+  const [ouvindo, setOuvindo] = useState(false);
+  const [suportado, setSuportado] = useState(false);
+  const rec = useRef<Reconhecedor | null>(null);
+  useEffect(() => {
+    setSuportado(!!criarReconhecedor());
+    return () => rec.current?.stop();
+  }, []);
+  if (!suportado) return null;
+  function ditar() {
+    if (ouvindo) {
+      rec.current?.stop();
+      return;
+    }
+    const r = criarReconhecedor();
+    if (!r) return;
+    r.lang = "pt-BR";
+    r.interimResults = false;
+    r.continuous = false;
+    r.onresult = (ev) => {
+      const t = Array.from(ev.results)
+        .map((x) => x[0].transcript)
+        .join(" ");
+      const d = t.replace(/\D/g, "");
+      if (d) aoDitar(d);
+    };
+    r.onerror = () => setOuvindo(false);
+    r.onend = () => setOuvindo(false);
+    rec.current = r;
+    setOuvindo(true);
+    r.start();
+  }
+  return (
+    <button
+      type="button"
+      onClick={ditar}
+      aria-pressed={ouvindo}
+      aria-label={ouvindo ? "Parar de ouvir" : "Falar os números"}
+      className={`flex min-h-14 min-w-14 shrink-0 items-center justify-center rounded-2xl text-2xl text-white ${ouvindo ? "animate-pulse bg-[var(--cor-pare)]" : "bg-violet-700"}`}
+    >
+      🎤
+    </button>
   );
 }
 
@@ -555,6 +579,7 @@ function VerificarBoleto({
   const [linha, setLinha] = useState("");
   const [exemplo, setExemplo] = useState<ExemploBoleto | null>(null);
   const [valor, setValor] = useState("");
+  const [valorAtual, setValorAtual] = useState<string | null>(null);
   const [banco, setBanco] = useState("");
   const [sinais, setSinais] = useState<SinaisBoleto>(SINAIS_VAZIOS);
   const [res, setRes] = useState<Avaliacao | null>(null);
@@ -575,6 +600,7 @@ function VerificarBoleto({
   function usarExemplo(e: ExemploBoleto) {
     setExemplo(e);
     setLinha(formatarLinha(e.linha));
+    setValorAtual(null);
     setValor(
       e.esperado.valor ? String(e.esperado.valor).replace(".", ",") : "",
     );
@@ -612,7 +638,14 @@ function VerificarBoleto({
     setGuardadoConf(true);
   }
   async function conferir() {
-    const r = decodificarLinha(linha);
+    const lidaDoBoleto = decodificarLinha(linha);
+    const atual = valorAtual
+      ? Number(valorAtual.replace(/\./g, "").replace(",", "."))
+      : 0;
+    const r =
+      atual > 0
+        ? { ...lidaDoBoleto, valorCentavos: Math.round(atual * 100) }
+        : lidaDoBoleto;
     const v = Number(valor.replace(/\./g, "").replace(",", "."));
     setRes(
       avaliarBoleto(
@@ -760,20 +793,29 @@ function VerificarBoleto({
         <div className="mt-3 space-y-4">
           <label className="block">
             <span className="text-lg font-bold text-zinc-900">
-              Cole os números do boleto
+              Cole ou fale os números do boleto
             </span>
-            <textarea
-              value={linha}
-              onChange={(e) => {
-                setLinha(e.target.value);
-                setExemplo(null);
-                setRes(null);
-              }}
-              rows={2}
-              inputMode="numeric"
-              className="mt-2 w-full rounded-2xl border border-zinc-300 bg-white p-4 text-lg tracking-wide text-zinc-900 focus:border-violet-600 focus:outline-none"
-              placeholder="00190.00009 01234.567004 ..."
-            />
+            <span className="mt-2 flex items-start gap-2">
+              <textarea
+                value={linha}
+                onChange={(e) => {
+                  setLinha(e.target.value);
+                  setExemplo(null);
+                  setRes(null);
+                }}
+                rows={2}
+                inputMode="numeric"
+                className="w-full rounded-2xl border border-zinc-300 bg-white p-4 text-lg tracking-wide text-zinc-900 focus:border-violet-600 focus:outline-none"
+                placeholder="00190.00009 01234.567004 ..."
+              />
+              <BotaoDitar
+                aoDitar={(d) => {
+                  setLinha((l) => soDigitos(l) + d);
+                  setExemplo(null);
+                  setRes(null);
+                }}
+              />
+            </span>
           </label>
           {decod && decod.valido && (
             <div className="rounded-2xl bg-white border-2 border-zinc-200 p-4 text-lg text-zinc-800">
@@ -793,7 +835,29 @@ function VerificarBoleto({
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block">
               <span className="text-lg font-bold text-zinc-900">
-                Valor da fatura anterior ou combinado (R$)
+                Valor da fatura atual (R$)
+              </span>
+              <input
+                value={
+                  valorAtual ??
+                  (decod?.valorCentavos
+                    ? (decod.valorCentavos / 100).toLocaleString("pt-BR", {
+                        minimumFractionDigits: 2,
+                      })
+                    : "")
+                }
+                onChange={(e) => {
+                  setValorAtual(e.target.value);
+                  setRes(null);
+                }}
+                inputMode="decimal"
+                className="mt-2 w-full min-h-14 rounded-2xl border border-zinc-300 bg-white px-4 text-lg text-zinc-900"
+                placeholder="129,90"
+              />
+            </label>
+            <label className="block">
+              <span className="text-lg font-bold text-zinc-900">
+                Valor da fatura anterior (R$)
               </span>
               <input
                 value={valor}
@@ -805,7 +869,7 @@ function VerificarBoleto({
             </label>
             <label className="block">
               <span className="text-lg font-bold text-zinc-900">
-                Banco que a empresa costuma usar
+                Banco que geralmente é usado
               </span>
               <select
                 value={banco}

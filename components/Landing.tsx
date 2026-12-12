@@ -120,7 +120,7 @@ function Inicio({ abrirApp }: Abrir) {
         href="#bancos"
         className="mt-10 flex min-h-12 w-full items-center justify-center rounded-2xl bg-zinc-100 text-lg font-semibold text-zinc-700"
       >
-        🏦 Entrar como instituição
+        🏦 Sou instituição
       </a>
     </section>
   );

@@ -34,10 +34,10 @@ const PERGUNTAS_CASO1 = [
 ];
 
 export function ModoApresentacao({
-  abrirPainel,
+  abrirHistorico,
   sair,
 }: {
-  abrirPainel: () => void;
+  abrirHistorico: () => void;
   sair: () => void;
 }) {
   const [tela, setTela] = useState<Tela>("menu");
@@ -60,7 +60,7 @@ export function ModoApresentacao({
               setTela(t);
               window.scrollTo(0, 0);
             }}
-            abrirPainel={abrirPainel}
+            abrirHistorico={abrirHistorico}
             sair={sair}
           />
         )}
@@ -73,11 +73,11 @@ export function ModoApresentacao({
 
 function Menu({
   abrir,
-  abrirPainel,
+  abrirHistorico,
   sair,
 }: {
   abrir: (t: Tela) => void;
-  abrirPainel: () => void;
+  abrirHistorico: () => void;
   sair: () => void;
 }) {
   return (
@@ -115,10 +115,10 @@ function Menu({
         </button>
       </div>
       <button
-        onClick={abrirPainel}
+        onClick={abrirHistorico}
         className="mt-8 min-h-16 w-full rounded-2xl text-2xl font-bold text-violet-800 underline underline-offset-4"
       >
-        Ver painel do banco →
+        Ver meu histórico →
       </button>
       <p className="mt-10 text-center text-base text-zinc-500">
         Demonstração com dados fictícios.{" "}
