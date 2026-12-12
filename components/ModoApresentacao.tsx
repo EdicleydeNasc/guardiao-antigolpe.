@@ -1,4 +1,5 @@
 "use client";
+import { realcar } from "./Realce";
 import type { ReactNode } from "react";
 // Modo apresentação: usa as mesmas regras do app.
 import { useMemo, useState } from "react";
@@ -19,18 +20,24 @@ type Tela = "menu" | "caso1" | "caso2";
 const brl = (v: number) =>
   v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
+function destaque(texto: string): ReactNode {
+  return texto
+    .split("**")
+    .map((parte, i) => (i % 2 ? <strong key={i}>{parte}</strong> : parte));
+}
+
 const PERGUNTAS_CASO1 = [
   {
     id: "videochamada",
-    texto: 'Foi por videochamada, com "juiz" e "advogado" na tela?',
+    texto: "Foi por **VIDEOCHAMADA**, com **JUIZ** e **ADVOGADO** na tela?",
   },
   {
     id: "transferencia",
-    texto: 'Pediram Pix para "liberar" o dinheiro do processo?',
+    texto: 'Pediram **PIX** para "liberar" o **DINHEIRO** do processo?',
   },
   {
     id: "taxa",
-    texto: "Disseram que precisa ser hoje, antes de falar com alguém?",
+    texto: "Disseram que precisa ser **HOJE**, antes de falar com **ALGUÉM**?",
   },
 ];
 
@@ -96,10 +103,10 @@ function Menu({
         >
           <span className="text-xl font-bold text-violet-800">📹 Caso 1</span>
           <span className="mt-1 block text-3xl sm:text-4xl font-bold text-zinc-900">
-            Videochamada falsa do advogado
+            VIDEOCHAMADA falsa do ADVOGADO
           </span>
-          <span className="mt-2 block text-2xl text-zinc-700">
-            Como o Seu Elias, 72 anos, que perdeu R$ 324 mil
+          <span className="mt-2 block text-2xl font-normal text-zinc-700">
+            Sou o Seu Elias, tenho 72 anos e perdi <strong>R$ 324 MIL</strong>.
           </span>
         </button>
         <button
@@ -131,13 +138,22 @@ function Menu({
   );
 }
 
-function Situacao({ titulo, texto }: { titulo: string; texto: string }) {
+function Situacao({
+  titulo,
+  texto,
+  fonte,
+}: {
+  titulo: string;
+  texto: ReactNode;
+  fonte?: string;
+}) {
   return (
     <div className="rounded-3xl border-l-8 border-violet-700 bg-white p-6">
-      <p className="text-xl font-bold text-violet-800">{titulo}</p>
+      <p className="text-xl font-bold text-violet-800">{realcar(titulo)}</p>
       <p className="mt-2 text-2xl sm:text-3xl leading-snug text-zinc-900">
         {texto}
       </p>
+      {fonte && <p className="mt-3 text-lg text-[#5b6472]">{fonte}</p>}
     </div>
   );
 }
@@ -151,7 +167,7 @@ function Pare({
 }: {
   titulo: string;
   frase?: string;
-  passos: string[];
+  passos: ReactNode[];
   voltar: () => void;
   extra?: ReactNode;
 }) {
@@ -160,7 +176,7 @@ function Pare({
       <div className="rounded-3xl bg-[var(--cor-pare)] p-6 sm:p-8 text-white">
         <p className="text-2xl font-bold">✋ PARE</p>
         <p className="mt-2 text-4xl sm:text-5xl font-bold leading-tight">
-          {titulo}
+          {realcar(titulo, true)}
         </p>
         {frase && (
           <p className="mt-4 text-2xl sm:text-3xl font-semibold leading-snug">
@@ -171,13 +187,13 @@ function Pare({
       <ol className="mt-5 space-y-3">
         {passos.map((p, i) => (
           <li
-            key={p}
+            key={i}
             className="flex gap-4 rounded-2xl bg-white p-4 text-2xl text-zinc-900"
           >
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-700 text-xl font-bold text-white">
               {i + 1}
             </span>
-            {p}
+            <span>{typeof p === "string" ? realcar(p) : p}</span>
           </li>
         ))}
       </ol>
@@ -213,9 +229,10 @@ function Caso1({ voltar }: { voltar: () => void }) {
     <div className="anima-entrar mt-4 space-y-6">
       <Situacao
         titulo="📹 A situação"
-        texto={
-          '"Seu advogado" marcou uma audiência por vídeo. Na tela: juiz, promotor e advogado. "Para liberar seus R$ 2 milhões, faça hoje um Pix de R$ 108 mil."'
-        }
+        texto={destaque(
+          "Sou o Seu Elias, tenho 72 anos. Meu **ADVOGADO** marcou uma **AUDIÊNCIA** por **VIDEOCHAMADA**. Na tela apareceram o **JUIZ**, o promotor e o **ADVOGADO**. Eles disseram: “Para liberar seus **R$ 2 MILHÕES**, faça **HOJE** um **PIX** de **R$ 108 MIL**.”",
+        )}
+        fonte="Baseado em caso real noticiado pela imprensa (Juristas, 23/10/2026)."
       />
       {!res && (
         <div
@@ -233,8 +250,8 @@ function Caso1({ voltar }: { voltar: () => void }) {
               }}
             />
           </div>
-          <p className="mt-5 text-3xl sm:text-4xl font-bold leading-tight text-zinc-900">
-            {PERGUNTAS_CASO1[passo].texto}
+          <p className="mt-5 text-3xl sm:text-4xl font-normal leading-snug text-zinc-900">
+            {destaque(PERGUNTAS_CASO1[passo].texto)}
           </p>
           <div className="mt-6 grid grid-cols-2 gap-4">
             <button
@@ -256,12 +273,17 @@ function Caso1({ voltar }: { voltar: () => void }) {
       {res && res.veredito === "pare" && (
         <Pare
           titulo="Não faça o Pix."
-          frase="Eu não confiro o rosto. Confiro o pedido."
           voltar={voltar}
           passos={[
-            "Desligue. Justiça e advogado não pedem Pix por vídeo.",
-            "Ligue para o advogado pelo número antigo, o que você já tinha.",
-            "Valor alto: espere 24 horas e chame alguém de confiança.",
+            <span key="1" className="font-bold text-[var(--cor-pare)]">
+              DESLIGUE AGORA. Justiça e advogado não pedem PIX por vídeo.
+            </span>,
+            destaque(
+              "⚠ Ligue para o seu **ADVOGADO** pelo número antigo, que está no seu histórico de ligações ou na sua agenda.",
+            ),
+            destaque(
+              "**VALOR ALTO**: espere 24 horas e chame **ALGUÉM** de confiança.",
+            ),
           ]}
         />
       )}
@@ -312,7 +334,7 @@ function Caso2({ voltar }: { voltar: () => void }) {
   return (
     <div className="anima-entrar mt-4 space-y-6">
       <Situacao
-        titulo="💬 WhatsApp de um número novo"
+        titulo="WhatsApp de um número novo"
         texto={
           '"Mãe, a escola mudou o banco. Pague este boleto hoje para não perder a vaga."'
         }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { realcar } from "./Realce";
 import type { Avaliacao } from "@/lib/tipos";
 import { lerEmVozAlta, pedirAjuda } from "@/lib/voz";
 
@@ -54,7 +55,7 @@ export function CartaoVeredito({
           {e.rotulo}
         </p>
         <h3 className="mt-2 text-2xl sm:text-3xl font-bold leading-tight">
-          {a.titulo}
+          {realcar(a.titulo, true)}
         </h3>
       </div>
       <div className="p-5 sm:p-7 pt-4 sm:pt-5">
@@ -83,8 +84,8 @@ export function CartaoVeredito({
                 <p className="font-bold">Tudo bem ter dúvida. Faça assim:</p>
                 <ol className="mt-1 list-decimal pl-6 space-y-1">
                   <li>
-                    Não pague agora. Uma conta de verdade pode esperar algumas
-                    horas.
+                    {realcar("Não pague")} agora. Uma conta de verdade pode
+                    esperar algumas horas.
                   </li>
                   <li>
                     Pegue uma conta antiga em papel ou abra o site oficial
@@ -128,7 +129,7 @@ export function CartaoVeredito({
             </summary>
             <ul className="mt-2 list-disc pl-6 text-lg space-y-1">
               {a.motivos.map((m) => (
-                <li key={m}>{m}</li>
+                <li key={m}>{realcar(m)}</li>
               ))}
             </ul>
           </details>
@@ -137,7 +138,7 @@ export function CartaoVeredito({
             <h4 className="mt-5 text-lg font-bold">Por quê</h4>
             <ul className="mt-1 list-disc pl-6 text-lg space-y-1">
               {a.motivos.map((m) => (
-                <li key={m}>{m}</li>
+                <li key={m}>{realcar(m)}</li>
               ))}
             </ul>
           </>
@@ -145,7 +146,7 @@ export function CartaoVeredito({
         <h4 className="mt-4 text-lg font-bold">O que fazer agora</h4>
         <ol className="mt-1 list-decimal pl-6 text-lg space-y-1">
           {a.passos.map((p) => (
-            <li key={p}>{p}</li>
+            <li key={p}>{realcar(p)}</li>
           ))}
         </ol>
         {a.checagens.length > 0 && (

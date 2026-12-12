@@ -1,4 +1,5 @@
 "use client";
+import { realcar } from "./Realce";
 import { useEffect, useState } from "react";
 import { NOME_APP } from "@/lib/marca";
 import { Logo, Simbolo } from "./Logo";
@@ -12,7 +13,7 @@ type Cena = {
 
 const CENAS: Cena[] = [
   {
-    origem: "💬 WhatsApp",
+    origem: "WhatsApp",
     mensagem: "Mãe, a escola mudou o banco. Pague este boleto hoje.",
     resposta: "Não pague.",
     motivo: "O CNPJ e quem recebe mudaram.",
@@ -292,7 +293,9 @@ function CelularAnimado() {
       </div>
       <div className="mt-5 min-h-[300px]">
         <div key={`m${cena}`} className="anima-entrar">
-          <p className="text-sm font-semibold text-zinc-500">{s.origem}</p>
+          <p className="text-sm font-semibold text-zinc-500">
+            {realcar(s.origem)}
+          </p>
           <div className="mt-1 rounded-2xl rounded-tl-sm bg-white p-3 text-base shadow-sm">
             {s.mensagem}
           </div>
@@ -310,7 +313,7 @@ function CelularAnimado() {
           >
             <p className="text-sm font-bold uppercase tracking-wide">✋ Pare</p>
             <p className="mt-1 text-2xl font-bold leading-tight">
-              {s.resposta}
+              {realcar(s.resposta, true)}
             </p>
             <p className="mt-1 text-base">{s.motivo}</p>
           </div>

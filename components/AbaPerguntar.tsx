@@ -1,4 +1,5 @@
 "use client";
+import { realcar } from "./Realce";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   decodificarLinha,
@@ -356,7 +357,7 @@ function EntradaFoto({
           <div className="grid grid-cols-2 gap-3">
             {ASSUNTOS.map((x) => (
               <BotaoGrande key={x.assunto} onClick={() => escolher(x.assunto)}>
-                {x.rotulo}
+                {realcar(x.rotulo)}
               </BotaoGrande>
             ))}
           </div>
@@ -970,20 +971,6 @@ function VerificarBoleto({
           )}
         </div>
       )}
-      <ExemplosParaTestar>
-        {exemplos.map((e) => (
-          <BotaoGrande
-            key={e.id}
-            ativo={exemplo?.id === e.id}
-            onClick={() => {
-              usarExemplo(e);
-              window.scrollTo(0, 0);
-            }}
-          >
-            {e.titulo}
-          </BotaoGrande>
-        ))}
-      </ExemplosParaTestar>
     </div>
   );
 }
@@ -1052,7 +1039,7 @@ function VerificarLigacao({
                 setRes(null);
               }}
             >
-              {t.rotulo}
+              {realcar(t.rotulo)}
             </BotaoGrande>
           ))}
         </div>
@@ -1377,7 +1364,7 @@ function VerificarPedido({
                   setEtapa(etapa + 1);
                 }}
               >
-                {o.rotulo}
+                {realcar(o.rotulo)}
               </BotaoGrande>
             ))}
           </div>
@@ -1493,7 +1480,7 @@ function VerificarPedido({
               window.scrollTo(0, 0);
             }}
           >
-            {e.titulo}
+            {realcar(e.titulo)}
           </BotaoGrande>
         ))}
       </ExemplosParaTestar>

@@ -1,4 +1,5 @@
 "use client";
+import { realcar } from "./Realce";
 import type { ItemHistorico } from "@/lib/historico";
 import { PONTOS_POR_DENUNCIA, LIMITE_RECOMPENSAS_MES } from "@/lib/historico";
 import { useEffect, useState } from "react";
@@ -118,7 +119,7 @@ function DenunciarRecebido({ enviar }: { enviar: (d: NovaDenuncia) => void }) {
                 aria-pressed={tipo === t.tipo}
                 className={`min-h-14 rounded-2xl border px-4 text-left text-lg font-bold ${tipo === t.tipo ? "border-violet-700 bg-violet-700 text-white" : "border-zinc-300 bg-white text-zinc-900"}`}
               >
-                {t.rotulo}
+                {realcar(t.rotulo)}
               </button>
             ))}
           </div>
